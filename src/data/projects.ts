@@ -44,8 +44,8 @@ export const ProjectsData: Project[] = [
     title: "CODE-A-THON — Smart Queue System",
     category: "Hackathons",
     subtitle: "Intelligent Queue & Line Management Web Application",
-    shortDesc: "A smart queue line management web app engineered during CODE-A-THON to streamline waiting times and crowd flow.",
-    description: "Built for the CODE-A-THON Hackathon, the Smart Queue Line System digitizes physical waiting lines into a real-time, easy-to-use web interface. Designed to reduce crowding, improve service transparency, and optimize queue throughput.",
+    shortDesc: "A smart queue line management web app built at CODE-A-THON with classmates Prabhat Yadav, Prabal Yadav, and Santhosh.",
+    description: "Built together for the CODE-A-THON Hackathon with classmates Prabhat Yadav, Prabal Yadav, and Santhosh, the Smart Queue Line System digitizes physical waiting lines into a real-time, easy-to-use web interface. Team roles: Varun Kumar Reddy & Prabhat Yadav (Web Developers), Prabal Yadav (Information & Documentation), and Santhosh (Resources — and chatting with his girlfriend 😂🤣).",
     imageFallbackGradient: "from-purple-950 via-slate-900 to-cyber-purple/25",
     images: [
       "/hackathon-2 (CODE-A-THON)/pics for screen/Screenshot 2026-11-27 153228.png",
@@ -60,17 +60,18 @@ export const ProjectsData: Project[] = [
     ],
     stats: [
       { name: "Event", value: "CODE-A-THON" },
-      { name: "Domain", value: "Smart Queueing" },
+      { name: "Team Size", value: "4 Classmates" },
       { name: "Hosting", value: "Vercel Live" },
       { name: "Gallery", value: "6 Screen Captures" }
     ],
     techTags: ["CODE-A-THON", "Queue System", "Vercel", "Web App", "Hackathon"],
     specs: [
-      "Real-time digital queue tracking interface to minimize physical wait times.",
-      "Clean, multi-view dashboard deployed on Vercel for instant public access.",
-      "Built during CODE-A-THON with end-to-end UI flow captured across 6 screens."
+      "Varun Kumar Reddy & Prabhat Yadav — Web Developers.",
+      "Prabal Yadav — Information & Documentation.",
+      "Santhosh — Resources (and chatting with his girlfriend 😂🤣).",
+      "Real-time digital queue tracking interface deployed on Vercel across 6 UI screens."
     ],
-    blueprintText: "CODE_A_THON.APP // HACKATHON_02\n================================\nMODULE: SMART_QUEUE_LINE_SYS\nDEPLOYMENT: VERCEL_PRODUCTION\nUI_VIEWS: 6_CAPTURED\nSTATUS: ONLINE"
+    blueprintText: "CODE_A_THON.APP // HACKATHON_02\n================================\nMODULE: SMART_QUEUE_LINE_SYS\nDEVS: VARUN & PRABHAT YADAV\nDOCS: PRABAL YADAV\nRESOURCES: SANTHOSH (BUSY_CHATTING)\nSTATUS: ONLINE_ON_VERCEL"
   },
   {
     id: "che110-wetlands",
