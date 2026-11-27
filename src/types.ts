@@ -8,6 +8,12 @@ export interface ProjectStat {
   value: string;
 }
 
+export interface ProjectLink {
+  label: string;
+  url: string;
+  type?: "website" | "youtube" | "github" | "certificate" | "other";
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -16,6 +22,9 @@ export interface Project {
   shortDesc: string;
   description: string;
   imageFallbackGradient: string; // fallback high tech CSS gradients if images aren't present
+  images?: string[];
+  video?: string;
+  links?: ProjectLink[];
   stats: ProjectStat[];
   techTags: string[];
   specs: string[];

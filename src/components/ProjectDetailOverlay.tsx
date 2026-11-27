@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { X, Cpu, Terminal, Workflow, ArrowLeft } from "lucide-react";
+import { X, Cpu, Terminal, Workflow, ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Globe, Youtube } from "lucide-react";
 import { Project } from "../types";
 
 interface ProjectDetailOverlayProps {
@@ -15,8 +15,10 @@ interface ProjectDetailOverlayProps {
 
 export default function ProjectDetailOverlay({ project, onClose }: ProjectDetailOverlayProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   useEffect(() => {
+    setActiveImageIdx(0);
     // Ensure overlay starts at the top and lock background page scroll while open
     if (overlayRef.current) {
       overlayRef.current.scrollTop = 0;
@@ -83,42 +85,116 @@ export default function ProjectDetailOverlay({ project, onClose }: ProjectDetail
             transition={{ delay: 0.1, type: "spring", stiffness: 100 }}
             className="lg:col-span-5 flex flex-col gap-6"
           >
-            {/* Visual Blueprint / Image Showcase */}
-            <div className="relative aspect-[4/3] rounded-sm overflow-hidden border border-cyber-blue/30 shadow-inner group">
-              <div className={`absolute inset-0 bg-gradient-to-tr ${project.imageFallbackGradient} flex items-center justify-center`}>
-                <div className="absolute inset-0 cyber-grid opacity-35 bg-center"></div>
-                <div className="absolute inset-0 cyber-grid-dots opacity-40 bg-center"></div>
-                
-                {/* HUD Overlay Lines */}
-                <span className="hud-corner hud-tl" />
-                <span className="hud-corner hud-tr" />
-                <span className="hud-corner hud-bl" />
-                <span className="hud-corner hud-br" />
-                
-                {/* Visualizer Circle */}
-                <div className="relative w-48 h-48 rounded-full border border-cyber-blue/15 flex items-center justify-center animate-spin-slow">
-                  <div className="w-36 h-36 rounded-full border border-dashed border-cyber-purple/20 flex items-center justify-center">
-                    <div className="w-24 h-24 rounded-full border-2 border-cyber-blue/40 border-dotted flex items-center justify-center">
-                      <Cpu className="w-10 h-10 text-cyber-blue animate-pulse-slow" />
+            {/* Visual Blueprint / Image Gallery / Video Showcase */}
+            <div className="flex flex-col gap-3">
+              <div className="relative aspect-[4/3] rounded-sm overflow-hidden border border-cyber-blue/30 shadow-inner group bg-cyber-dark">
+                {project.video ? (
+                  <video
+                    src={encodeURI(project.video)}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : project.images && project.images.length > 0 ? (
+                  <>
+                    <img
+                      src={encodeURI(project.images[activeImageIdx])}
+                      alt={`${project.title} preview ${activeImageIdx + 1}`}
+                      className="w-full h-full object-contain bg-slate-950"
+                    />
+                    {project.images.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImageIdx((prev) =>
+                              prev === 0 ? project.images!.length - 1 : prev - 1
+                            )
+                          }
+                          className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-cyber-dark/80 border border-cyber-blue/40 text-cyber-blue hover:bg-cyber-blue/20 transition-all"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImageIdx((prev) =>
+                              prev === project.images!.length - 1 ? 0 : prev + 1
+                            )
+                          }
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-cyber-dark/80 border border-cyber-blue/40 text-cyber-blue hover:bg-cyber-blue/20 transition-all"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+                        <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded bg-cyber-dark/85 border border-cyber-blue/30 font-mono text-[10px] text-cyber-blue">
+                          {activeImageIdx + 1} / {project.images.length}
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div className={`absolute inset-0 bg-gradient-to-tr ${project.imageFallbackGradient} flex items-center justify-center`}>
+                    <div className="absolute inset-0 cyber-grid opacity-35 bg-center"></div>
+                    <div className="absolute inset-0 cyber-grid-dots opacity-40 bg-center"></div>
+
+                    <span className="hud-corner hud-tl" />
+                    <span className="hud-corner hud-tr" />
+                    <span className="hud-corner hud-bl" />
+                    <span className="hud-corner hud-br" />
+
+                    <div className="relative w-48 h-48 rounded-full border border-cyber-blue/15 flex items-center justify-center animate-spin-slow">
+                      <div className="w-36 h-36 rounded-full border border-dashed border-cyber-purple/20 flex items-center justify-center">
+                        <div className="w-24 h-24 rounded-full border-2 border-cyber-blue/40 border-dotted flex items-center justify-center">
+                          <Cpu className="w-10 h-10 text-cyber-blue animate-pulse-slow" />
+                        </div>
+                      </div>
+                      <div className="absolute inset-2 border-t-2 border-b-2 border-cyber-blue/50 rounded-full"></div>
+                    </div>
+
+                    <div className="absolute bottom-4 left-4 right-4 bg-cyber-dark/80 backdrop-blur-sm p-3 rounded border border-cyber-blue/20 font-mono text-[10px] text-gray-400">
+                      <div className="flex justify-between border-b border-cyber-blue/10 pb-1 mb-1">
+                        <span className="text-cyber-blue font-bold tracking-wider">PROJECT_GRID_COORD</span>
+                        <span className="text-cyber-purple">VARUNIX-O_9</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-2 text-[9px]">
+                        <span className="truncate">ACCEL: MULTI-AXIS</span>
+                        <span className="truncate text-right">LIDAR: ACTIVE</span>
+                        <span className="truncate">SENSORS: STABILIZED</span>
+                        <span className="truncate text-right">PWR: 100% [NOMINAL]</span>
+                      </div>
                     </div>
                   </div>
-                  {/* Rotating Ring Indicator */}
-                  <div className="absolute inset-2 border-t-2 border-b-2 border-cyber-blue/50 rounded-full"></div>
-                </div>
-
-                <div className="absolute bottom-4 left-4 right-4 bg-cyber-dark/80 backdrop-blur-sm p-3 rounded border border-cyber-blue/20 font-mono text-[10px] text-gray-400">
-                  <div className="flex justify-between border-b border-cyber-blue/10 pb-1 mb-1">
-                    <span className="text-cyber-blue font-bold tracking-wider">PROJECT_GRID_COORD</span>
-                    <span className="text-cyber-purple">VARUNIX-O_9</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-2 text-[9px]">
-                    <span className="truncate">ACCEL: MULTI-AXIS</span>
-                    <span className="truncate text-right">LIDAR: ACTIVE</span>
-                    <span className="truncate">SENSORS: STABILIZED</span>
-                    <span className="truncate text-right">PWR: 100% [NOMINAL]</span>
-                  </div>
-                </div>
+                )}
               </div>
+
+              {/* Thumbnail strip for multi-image projects */}
+              {project.images && project.images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {project.images.map((imgPath, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      className={`relative flex-shrink-0 w-16 h-12 rounded-sm overflow-hidden border transition-all ${
+                        activeImageIdx === idx
+                          ? "border-cyber-blue glow-blue opacity-100"
+                          : "border-white/15 opacity-55 hover:opacity-90"
+                      }`}
+                    >
+                      <img
+                        src={encodeURI(imgPath)}
+                        alt={`Thumbnail ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Diagnostics Terminal */}
@@ -156,6 +232,33 @@ export default function ProjectDetailOverlay({ project, onClose }: ProjectDetail
               <p className="font-sans text-lg text-cyber-blue font-medium tracking-wide">
                 {project.subtitle}
               </p>
+
+              {/* External Links (Website, YouTube, etc.) */}
+              {project.links && project.links.length > 0 && (
+                <div className="flex flex-wrap gap-3 mt-5">
+                  {project.links.map((link, lIdx) => (
+                    <a
+                      key={lIdx}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-all duration-300 min-h-[44px] ${
+                        lIdx === 0
+                          ? "border border-cyber-blue/60 bg-cyber-blue/15 hover:bg-cyber-blue/25 text-cyber-blue glow-blue"
+                          : "border border-cyber-purple/40 bg-cyber-purple/10 hover:bg-cyber-purple/20 text-cyber-purple hover:text-white"
+                      }`}
+                    >
+                      {link.type === "youtube" ? (
+                        <Youtube className="w-4 h-4" />
+                      ) : (
+                        <Globe className="w-4 h-4" />
+                      )}
+                      <span>{link.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Core Overview Description */}

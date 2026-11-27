@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Cpu, Eye, Radio, Orbit, Database } from "lucide-react";
+import { Cpu, Eye, Radio, Orbit, Database, ExternalLink, Images, Film } from "lucide-react";
 import { Project } from "../types";
 import { ProjectsData } from "../data/projects";
 import CursorParticlesCanvas from "./CursorParticlesCanvas";
@@ -14,7 +14,7 @@ interface ProjectGridProps {
   onSelectProject: (project: Project) => void;
 }
 
-type FilterCategory = "ALL" | "Hackathons" | "Robotics" | "Drones" | "Software Projects";
+type FilterCategory = "ALL" | "Hackathons" | "Websites" | "Robotics" | "Drones" | "Software Projects";
 
 export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("ALL");
@@ -22,6 +22,7 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
   const categories: { label: string; value: FilterCategory }[] = [
     { label: "ALL", value: "ALL" },
     { label: "HACKATHONS", value: "Hackathons" },
+    { label: "WEBSITES", value: "Websites" },
     { label: "ROBOTICS", value: "Robotics" },
     { label: "DRONES", value: "Drones" },
     { label: "SOFTWARE PROJECTS", value: "Software Projects" }
@@ -119,18 +120,63 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                     </h3>
                   </div>
 
-                  {/* High Tech image placeholder block with tech layout mesh */}
-                  <div className="relative w-full h-40 mb-6 bg-slate-950/80 rounded-sm border border-white/5 overflow-hidden flex items-center justify-center">
-                    <div className={`absolute inset-0 bg-gradient-to-tr ${project.imageFallbackGradient} opacity-20 group-hover:opacity-40 transition-opacity duration-300`}></div>
-                    <div className="absolute inset-0 cyber-grid opacity-15"></div>
-                    
-                    {/* Floating HUD Target Crosshair icon */}
-                    <Orbit className="w-10 h-10 text-cyber-blue/20 group-hover:text-cyber-blue/60 group-hover:scale-110 transition-all duration-500" />
-                    
-                    <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/80 px-2 py-1 border border-white/10 rounded font-mono text-[8px] text-gray-400">
-                      <Radio className="w-3 h-3 text-cyber-blue animate-pulse" />
-                      <span>TELEMETRY FEED CONNECTED</span>
-                    </div>
+                  {/* Project Media Preview (Image, Video, or Fallback HUD) */}
+                  <div className="relative w-full h-48 mb-6 bg-slate-950/80 rounded-sm border border-white/10 overflow-hidden flex items-center justify-center">
+                    {project.images && project.images.length > 0 ? (
+                      <>
+                        <img
+                          src={encodeURI(project.images[0])}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-cyber-dark/80 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/85 px-2.5 py-1 border border-cyber-blue/30 rounded font-mono text-[9px] text-cyber-blue">
+                          <Images className="w-3 h-3" />
+                          <span>{project.images.length} {project.images.length === 1 ? "IMAGE" : "IMAGES"}</span>
+                        </div>
+                      </>
+                    ) : project.video ? (
+                      <>
+                        <video
+                          src={encodeURI(project.video)}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-cyber-dark/80 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/85 px-2.5 py-1 border border-cyber-blue/30 rounded font-mono text-[9px] text-cyber-blue">
+                          <Film className="w-3 h-3" />
+                          <span>VIDEO PREVIEW</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className={`absolute inset-0 bg-gradient-to-tr ${project.imageFallbackGradient} opacity-20 group-hover:opacity-40 transition-opacity duration-300`}></div>
+                        <div className="absolute inset-0 cyber-grid opacity-15"></div>
+                        <Orbit className="w-10 h-10 text-cyber-blue/20 group-hover:text-cyber-blue/60 group-hover:scale-110 transition-all duration-500" />
+                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/80 px-2 py-1 border border-white/10 rounded font-mono text-[8px] text-gray-400">
+                          <Radio className="w-3 h-3 text-cyber-blue animate-pulse" />
+                          <span>TELEMETRY FEED CONNECTED</span>
+                        </div>
+                      </>
+                    )}
+
+                    {project.links && project.links.length > 0 && (
+                      <a
+                        href={project.links[0].url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute bottom-2 right-2 flex items-center gap-1 bg-cyber-blue/15 hover:bg-cyber-blue/30 px-2.5 py-1 border border-cyber-blue/40 rounded font-mono text-[9px] text-cyber-blue transition-colors z-10"
+                        aria-label={`Open ${project.title} website`}
+                      >
+                        <span>VISIT</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
                   </div>
 
                   <p className="font-sans text-sm text-gray-400 mb-6 leading-relaxed">

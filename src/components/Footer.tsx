@@ -62,7 +62,9 @@ export default function Footer() {
                 <Mail className="w-4 h-4" />
               </a>
               <a
-                href="#"
+                href="https://www.linkedin.com/in/padala-varun-kumar-reddy-robotics-ai"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
                 aria-label="LinkedIn"
               >
