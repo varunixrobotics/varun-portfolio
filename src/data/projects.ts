@@ -23,7 +23,8 @@ export const ProjectsData: Project[] = [
       "/hackaton-1 (DEVSTORM)/pics for display on screen/Screenshot 2026-11-27 153109.png"
     ],
     links: [
-      { label: "Live Website", url: "https://squad0eden.netlify.app/", type: "website" }
+      { label: "Live Website", url: "https://squad0eden.netlify.app/", type: "website" },
+      { label: "Wokwi Simulator", url: "https://wokwi.com/projects/473629205791765505", type: "other" }
     ],
     stats: [
       { name: "Event", value: "DEVSTORM Hackathon" },
