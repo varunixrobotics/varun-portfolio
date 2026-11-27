@@ -14,7 +14,7 @@ interface ProjectGridProps {
   onSelectProject: (project: Project) => void;
 }
 
-type FilterCategory = "ALL" | "Hackathons" | "Websites" | "Robotics" | "Drones" | "Software Projects";
+type FilterCategory = "ALL" | "Hackathons" | "Websites" | "Robotics";
 
 export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("ALL");
@@ -23,9 +23,7 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
     { label: "ALL", value: "ALL" },
     { label: "HACKATHONS", value: "Hackathons" },
     { label: "WEBSITES", value: "Websites" },
-    { label: "ROBOTICS", value: "Robotics" },
-    { label: "DRONES", value: "Drones" },
-    { label: "SOFTWARE PROJECTS", value: "Software Projects" }
+    { label: "ROBOTICS", value: "Robotics" }
   ];
 
   const filteredProjects = activeFilter === "ALL"
