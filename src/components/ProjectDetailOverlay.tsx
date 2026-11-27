@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { X, Cpu, Terminal, Shield, Workflow, Layers, ArrowLeft } from "lucide-react";
+import { X, Cpu, Terminal, Workflow, ArrowLeft } from "lucide-react";
 import { Project } from "../types";
 
 interface ProjectDetailOverlayProps {
@@ -13,14 +14,36 @@ interface ProjectDetailOverlayProps {
 }
 
 export default function ProjectDetailOverlay({ project, onClose }: ProjectDetailOverlayProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Ensure overlay starts at the top and lock background page scroll while open
+    if (overlayRef.current) {
+      overlayRef.current.scrollTop = 0;
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [project.id, onClose]);
+
   return (
     <motion.div
+      ref={overlayRef}
       id={`project-overlay-${project.id}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-cyber-dark/95 backdrop-blur-md flex flex-col pt-4 pb-12 px-4 sm:px-6 lg:px-8 cyber-scanlines"
+      className="fixed inset-0 z-50 overflow-y-auto bg-cyber-dark/95 mesh-gradient backdrop-blur-md flex flex-col pt-4 pb-12 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-7xl mx-auto w-full flex-grow flex flex-col">
         {/* Navigation / Header */}

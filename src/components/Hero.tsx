@@ -215,7 +215,7 @@ export default function Hero({ onEnter }: HeroProps) {
 
         {/* Dynamic description of robotic studio */}
         <p className="max-w-lg mb-10 font-sans text-gray-400 text-sm sm:text-base leading-relaxed tracking-wide select-none max-xs:hidden">
-          Forging the boundary between biological perception and carbon actuation. Explore our index of high-precision autonomous defense, humanoid, and medical platforms.
+          Building at the intersection of AI and robotics—turning complex software and hardware into real-world innovation through hackathons and ambitious projects.
         </p>
 
         {/* Action Button Segment */}
