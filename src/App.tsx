@@ -38,13 +38,33 @@ export default function App() {
         {/* 1. Full screen Cybernetic Hero Segment */}
         <Hero onEnter={handleEnterExperienceScroll} />
 
-        {/* 2. Interactive Bento Projects grid */}
-        <ProjectGrid onSelectProject={(project) => setSelectedProject(project)} />
+        {/* Projects & About Me with responsive darkened anime night background */}
+        <div className="relative">
+          <div className="sticky top-0 h-screen w-full overflow-hidden pointer-events-none z-0">
+            <img
+              src="/bg/anime-night-desktop.jpg"
+              alt=""
+              className="hidden md:block w-full h-full object-cover object-center brightness-[0.42] contrast-[1.06]"
+            />
+            <img
+              src="/bg/anime-night-mobile.jpg"
+              alt=""
+              className="block md:hidden w-full h-full object-cover object-center brightness-[0.42] contrast-[1.06]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#07040f]/80 via-[#07040f]/45 to-[#07040f]/85" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#070420]/40 via-transparent to-[#280628]/35" />
+          </div>
 
-        {/* 3. About Me / Profile Section */}
-        <AboutSection />
+          <div className="relative z-10 -mt-[100vh]">
+            {/* 2. Interactive Bento Projects grid */}
+            <ProjectGrid onSelectProject={(project) => setSelectedProject(project)} />
 
-        {/* 3. Futuristic Credit Deck Footer */}
+            {/* 3. About Me / Profile Section */}
+            <AboutSection />
+          </div>
+        </div>
+
+        {/* 4. Futuristic Credit Deck Footer */}
         <Footer />
       </div>
 
