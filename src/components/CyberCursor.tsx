@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from "react";
 
 export default function CyberCursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const mouse = useRef({ x: -200, y: -200 });
   const ring = useRef({ x: -200, y: -200 });
@@ -18,11 +17,12 @@ export default function CyberCursor() {
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       mouse.current = { x: e.clientX, y: e.clientY };
-      if (!visible) setVisible(true);
+      setVisible(true);
     };
 
     const onOver = (e: MouseEvent) => {
-      const el = e.target as HTMLElement;
+      const el = e.target as HTMLElement | null;
+      if (!el) return;
       const isInteractive = !!el.closest(
         'button, a, input, textarea, [role="button"], [tabindex="0"], label'
       );
@@ -41,15 +41,11 @@ export default function CyberCursor() {
     document.addEventListener("mouseleave", onLeave);
     document.addEventListener("mouseenter", onEnter);
 
-    // RAF loop — inner dot snaps, outer ring lerps with lag
     const animate = () => {
-      const lerp = 0.1;
+      const lerp = 0.16;
       ring.current.x += (mouse.current.x - ring.current.x) * lerp;
       ring.current.y += (mouse.current.y - ring.current.y) * lerp;
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${mouse.current.x}px, ${mouse.current.y}px) translate(-50%, -50%)`;
-      }
       if (ringRef.current) {
         ringRef.current.style.transform = `translate(${ring.current.x}px, ${ring.current.y}px) translate(-50%, -50%)`;
       }
@@ -67,40 +63,18 @@ export default function CyberCursor() {
       document.removeEventListener("mouseenter", onEnter);
       cancelAnimationFrame(raf.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <>
-      {/* Precision inner dot */}
-      <div
-        ref={dotRef}
-        id="cyber-cursor-dot"
-        className={[
-          "cyber-cursor-dot",
-          hovering ? "hovering" : "",
-          clicking ? "clicking" : "",
-          visible ? "visible" : "",
-        ].join(" ")}
-      />
-
-      {/* Outer targeting ring with crosshair ticks */}
-      <div
-        ref={ringRef}
-        id="cyber-cursor-ring"
-        className={[
-          "cyber-cursor-ring",
-          hovering ? "hovering" : "",
-          clicking ? "clicking" : "",
-          visible ? "visible" : "",
-        ].join(" ")}
-      >
-        {/* N / S / E / W tick marks */}
-        <span className="ring-tick tick-n" />
-        <span className="ring-tick tick-s" />
-        <span className="ring-tick tick-e" />
-        <span className="ring-tick tick-w" />
-      </div>
-    </>
+    <div
+      ref={ringRef}
+      id="cyber-cursor-ring"
+      className={[
+        "cyber-cursor-ring hidden md:block",
+        hovering ? "hovering" : "",
+        clicking ? "clicking" : "",
+        visible ? "visible" : ""
+      ].join(" ")}
+    />
   );
 }

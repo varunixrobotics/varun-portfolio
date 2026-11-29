@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Cpu, Eye, Radio, Orbit, Database, ExternalLink, Images, Film } from "lucide-react";
+import { Cpu, Eye, Database, ExternalLink, Images, Film, Sparkles } from "lucide-react";
 import { Project } from "../types";
 import { ProjectsData } from "../data/projects";
 import CursorParticlesCanvas from "./CursorParticlesCanvas";
@@ -14,7 +14,7 @@ interface ProjectGridProps {
   onSelectProject: (project: Project) => void;
 }
 
-type FilterCategory = "ALL" | "Hackathons" | "Websites" | "Robotics";
+type FilterCategory = "ALL" | "Hackathons" | "Robotics" | "AI & Vision" | "Websites";
 
 export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("ALL");
@@ -22,104 +22,102 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
   const categories: { label: string; value: FilterCategory }[] = [
     { label: "ALL", value: "ALL" },
     { label: "HACKATHONS", value: "Hackathons" },
-    { label: "WEBSITES", value: "Websites" },
-    { label: "ROBOTICS", value: "Robotics" }
+    { label: "ROBOTICS", value: "Robotics" },
+    { label: "AI & VISION", value: "AI & Vision" },
+    { label: "WEBSITES", value: "Websites" }
   ];
 
-  const filteredProjects = activeFilter === "ALL"
-    ? ProjectsData
-    : ProjectsData.filter(p => p.category === activeFilter);
+  const filteredProjects =
+    activeFilter === "ALL"
+      ? ProjectsData
+      : ProjectsData.filter((p) => p.category === activeFilter);
 
   return (
-    <section 
-      id="projects-grid-section" 
-      className="relative w-full py-24 px-4 sm:px-6 lg:px-8 bg-transparent min-h-[800px] flex flex-col items-center"
+    <section
+      id="projects-grid-section"
+      className="relative w-full py-20 px-4 sm:px-6 lg:px-8 flex flex-col items-center overflow-hidden"
     >
-      {/* Cyber cursor particle flow background */}
       <CursorParticlesCanvas />
 
-      {/* Decorative vertical background divider */}
-      <div className="absolute top-0 left-12 w-[1px] h-full bg-gradient-to-b from-cyber-blue/10 via-transparent to-cyber-purple/10 pointer-events-none max-md:hidden"></div>
-      <div className="absolute top-0 right-12 w-[1px] h-full bg-gradient-to-b from-cyber-purple/10 via-transparent to-cyber-blue/10 pointer-events-none max-md:hidden"></div>
-
       <div className="max-w-7xl mx-auto w-full relative z-10 flex flex-col items-center">
-        
-        {/* Section Heading with high tech bracket accents */}
-        <div className="text-center mb-16 relative">
-          <div className="flex items-center justify-center gap-2 mb-3 text-cyber-purple font-mono text-xs font-bold uppercase tracking-widest">
+        {/* Section Heading */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center gap-2 mb-2 text-[var(--accent-sky)] font-mono text-xs font-bold uppercase tracking-widest">
             <Database className="w-4 h-4" />
-            <span>PROJECT_HARDWARE_INDEX // DEPLOYED_ASSETS</span>
+            <span>03 // PROJECTS, HACKATHONS & CERTIFICATES</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-space font-medium text-white tracking-tight leading-none mb-4 uppercase">
-            Active Hardware Modules
+          <h2 className="text-3xl sm:text-5xl font-space font-bold text-[var(--text-main)] tracking-tight mb-3">
+            Featured <span className="text-[var(--accent-sakura)]">Builds & Labs</span>
           </h2>
-          <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-cyber-blue to-transparent mx-auto"></div>
-          
-          <span className="absolute -top-6 -left-6 text-2xl font-mono text-white/5 max-sm:hidden">[SYSTEM // ARCH]</span>
+          <p className="font-sans text-sm sm:text-base text-[var(--text-muted)] max-w-2xl mx-auto">
+            Click any card to open the full gallery, hackathon certificate, live websites, simulator links, and engineering specs.
+          </p>
         </div>
 
-        {/* Categories / Cyber filter deck */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12 max-w-4xl w-full border-b border-white/5 pb-6">
-          {categories.map((cat, idx) => (
-            <button
-              key={idx}
-              id={`filter-${cat.value.replace(/\s+/g, '-').toLowerCase()}`}
-              onClick={() => setActiveFilter(cat.value)}
-              className={`px-4 py-2 text-[10px] font-mono tracking-widest border transition-all duration-300 rounded-sm touch-manipulation min-h-[44px] cursor-pointer ${
-                activeFilter === cat.value
-                  ? "bg-cyber-blue/15 border-cyber-blue text-cyber-blue glow-blue"
-                  : "bg-transparent border-white/10 text-gray-500 hover:text-white hover:border-white/30"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+        {/* Category Filter Deck */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10 w-full">
+          {categories.map((cat) => {
+            const active = activeFilter === cat.value;
+            return (
+              <button
+                key={cat.value}
+                id={`filter-${cat.value.replace(/\s+/g, "-").toLowerCase()}`}
+                type="button"
+                onClick={() => setActiveFilter(cat.value)}
+                className={`px-4 py-2 text-xs font-mono font-semibold tracking-wider border transition-all duration-200 rounded-xl min-h-[42px] cursor-pointer ${
+                  active
+                    ? "bg-gradient-to-r from-sky-500 to-indigo-500 text-white border-transparent sky-glow"
+                    : "anime-panel text-[var(--text-muted)] hover:text-[var(--accent-sky)]"
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Grid Display Container */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-7 w-full">
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, index) => (
               <motion.div
                 key={project.id}
                 id={`project-card-${project.id}`}
                 layout
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="group relative cyber-panel rounded-sm cursor-pointer overflow-hidden p-6 sm:p-8 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1 z-1 pointer-events-auto min-h-[410px] focus:outline-none focus:ring-2 focus:ring-cyber-blue"
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.3, delay: index * 0.04 }}
+                className="group relative anime-panel rounded-2xl cursor-pointer overflow-hidden p-5 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 min-h-[420px] focus:outline-none focus:ring-2 focus:ring-sky-500"
                 onClick={() => onSelectProject(project)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
                     onSelectProject(project);
                   }
                 }}
               >
-                {/* Embedded HUD Corners */}
                 <span className="hud-corner hud-tl" />
                 <span className="hud-corner hud-tr" />
                 <span className="hud-corner hud-bl" />
                 <span className="hud-corner hud-br" />
 
-                {/* Card Header information */}
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[9px] text-gray-500 tracking-wider mb-5">
-                    <span className="text-cyber-purple font-semibold uppercase">#{project.id.replace("-", "_").toUpperCase()}</span>
-                    <span>SERIAL UNIT: 00{index + 1}-VRX</span>
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-subtle)] mb-3">
+                    <span className="px-2.5 py-0.5 rounded-full bg-pink-500/12 text-[var(--accent-sakura)] font-bold uppercase">
+                      {project.category}
+                    </span>
+                    <span className="font-semibold">UNIT // 0{index + 1}</span>
                   </div>
 
-                  <div className="mb-4">
-                    <p className="font-mono text-[10px] text-cyber-blue uppercase font-bold tracking-widest mb-1.5">{project.category}</p>
-                    <h3 className="font-space text-2xl sm:text-3xl font-medium text-white tracking-tight group-hover:text-cyber-blue transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                  </div>
+                  <h3 className="font-space text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight group-hover:text-[var(--accent-sky)] transition-colors mb-3">
+                    {project.title}
+                  </h3>
 
-                  {/* Project Media Preview (Image, Video, or Fallback HUD) */}
-                  <div className="relative w-full h-48 mb-6 bg-slate-950/80 rounded-sm border border-white/10 overflow-hidden flex items-center justify-center">
+                  {/* Media Preview (Image, Video, or Interactive Blueprint HUD) */}
+                  <div className="relative w-full h-48 mb-5 rounded-xl border border-sky-500/20 overflow-hidden flex items-center justify-center bg-slate-900/10">
                     {project.images && project.images.length > 0 ? (
                       <>
                         <img
@@ -128,10 +126,12 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-cyber-dark/80 via-transparent to-transparent pointer-events-none" />
-                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/85 px-2.5 py-1 border border-cyber-blue/30 rounded font-mono text-[9px] text-cyber-blue">
-                          <Images className="w-3 h-3" />
-                          <span>{project.images.length} {project.images.length === 1 ? "IMAGE" : "IMAGES"}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 bg-slate-900/80 px-2.5 py-1 border border-sky-400/40 rounded-lg font-mono text-[10px] text-sky-300">
+                          <Images className="w-3.5 h-3.5" />
+                          <span>
+                            {project.images.length} {project.images.length === 1 ? "IMAGE" : "IMAGES"}
+                          </span>
                         </div>
                       </>
                     ) : project.video ? (
@@ -144,22 +144,26 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                           playsInline
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-cyber-dark/80 via-transparent to-transparent pointer-events-none" />
-                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/85 px-2.5 py-1 border border-cyber-blue/30 rounded font-mono text-[9px] text-cyber-blue">
-                          <Film className="w-3 h-3" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 bg-slate-900/80 px-2.5 py-1 border border-sky-400/40 rounded-lg font-mono text-[10px] text-sky-300">
+                          <Film className="w-3.5 h-3.5" />
                           <span>VIDEO PREVIEW</span>
                         </div>
                       </>
                     ) : (
-                      <>
-                        <div className={`absolute inset-0 bg-gradient-to-tr ${project.imageFallbackGradient} opacity-20 group-hover:opacity-40 transition-opacity duration-300`}></div>
-                        <div className="absolute inset-0 cyber-grid opacity-15"></div>
-                        <Orbit className="w-10 h-10 text-cyber-blue/20 group-hover:text-cyber-blue/60 group-hover:scale-110 transition-all duration-500" />
-                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-cyber-dark/80 px-2 py-1 border border-white/10 rounded font-mono text-[8px] text-gray-400">
-                          <Radio className="w-3 h-3 text-cyber-blue animate-pulse" />
-                          <span>TELEMETRY FEED CONNECTED</span>
+                      <div className={`w-full h-full bg-gradient-to-br ${project.imageFallbackGradient} relative flex flex-col items-center justify-center p-4`}>
+                        <div className="absolute inset-0 anime-grid opacity-70 pointer-events-none" />
+                        <div className="w-16 h-16 rounded-2xl bg-[var(--bg-surface-strong)] border border-sky-500/30 flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+                          {project.category === "AI & Vision" ? (
+                            <Sparkles className="w-8 h-8 text-[var(--accent-sakura)]" />
+                          ) : (
+                            <Cpu className="w-8 h-8 text-[var(--accent-sky)]" />
+                          )}
                         </div>
-                      </>
+                        <span className="font-mono text-[11px] font-bold text-[var(--text-main)] bg-[var(--bg-surface-strong)]/90 px-3 py-1 rounded-full border border-sky-500/25">
+                          {project.visualBadge || project.category.toUpperCase()}
+                        </span>
+                      </div>
                     )}
 
                     {project.links && project.links.length > 0 && (
@@ -168,7 +172,7 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute bottom-2 right-2 flex items-center gap-1 bg-cyber-blue/15 hover:bg-cyber-blue/30 px-2.5 py-1 border border-cyber-blue/40 rounded font-mono text-[9px] text-cyber-blue transition-colors z-10"
+                        className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-sky-500 hover:bg-sky-400 px-3 py-1 rounded-lg font-mono text-[10px] font-bold text-white shadow-sm transition-colors z-10"
                         aria-label={`Open ${project.title} website`}
                       >
                         <span>VISIT</span>
@@ -177,29 +181,31 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                     )}
                   </div>
 
-                  <p className="font-sans text-sm text-gray-400 mb-6 leading-relaxed">
+                  <p className="font-sans text-sm text-[var(--text-muted)] mb-5 leading-relaxed">
                     {project.shortDesc}
                   </p>
                 </div>
 
-                {/* Stats block listed on card footer */}
-                <div className="border-t border-white/5 pt-5 flex items-center justify-between mt-auto">
+                {/* Card Footer */}
+                <div className="border-t border-sky-500/15 pt-4 flex items-center justify-between mt-auto gap-3">
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-left">
                     {project.stats.slice(0, 2).map((stat, sIdx) => (
-                      <div key={sIdx} className="truncate max-w-[130px]">
-                        <p className="font-mono text-[8px] text-gray-500 uppercase tracking-widest">{stat.name}</p>
-                        <p className="font-mono font-semibold text-xs text-cyber-blue">{stat.value}</p>
+                      <div key={sIdx} className="truncate max-w-[140px]">
+                        <p className="font-mono text-[9px] text-[var(--text-subtle)] uppercase tracking-wider">
+                          {stat.name}
+                        </p>
+                        <p className="font-mono font-bold text-xs text-[var(--accent-sky)] truncate">
+                          {stat.value}
+                        </p>
                       </div>
                     ))}
                   </div>
 
-                  {/* View walkthrough trigger arrow button */}
-                  <div className="flex items-center gap-2 text-cyber-blue font-mono text-xs font-bold tracking-widest group-hover:translate-x-1 transition-transform duration-300 uppercase min-h-[44px]">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-500/10 text-[var(--accent-sky)] font-mono text-xs font-bold tracking-wider group-hover:bg-sky-500 group-hover:text-white transition-all uppercase">
                     <span>Inspect</span>
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-3.5 h-3.5" />
                   </div>
                 </div>
-
               </motion.div>
             ))}
           </AnimatePresence>

@@ -17,11 +17,12 @@ export interface ProjectLink {
 export interface Project {
   id: string;
   title: string;
-  category: string;
+  category: "Hackathons" | "Robotics" | "AI & Vision" | "Websites";
   subtitle: string;
   shortDesc: string;
   description: string;
-  imageFallbackGradient: string; // fallback high tech CSS gradients if images aren't present
+  imageFallbackGradient: string;
+  visualBadge?: string;
   images?: string[];
   video?: string;
   links?: ProjectLink[];
@@ -29,4 +30,31 @@ export interface Project {
   techTags: string[];
   specs: string[];
   blueprintText: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  category: string;
+  accent: "sky" | "sakura" | "indigo" | "emerald";
+  summary: string;
+  items: string[];
+}
+
+export interface EducationItem {
+  id: string;
+  institution: string;
+  period: string;
+  location: string;
+  degree: string;
+  highlight: string;
+  details: string;
+}
+
+export interface CertificationItem {
+  id: string;
+  title: string;
+  status: "Earned" | "Active" | "Target";
+  meta: string;
+  description: string;
+  projectId?: string;
 }
