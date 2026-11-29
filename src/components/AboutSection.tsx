@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "motion/react";
 import {
-  Cpu, MapPin, Mail, Phone, Globe, BookOpen,
+  Cpu, Globe, BookOpen,
   Code2, Eye, Box, Zap, Users, Award, Calendar,
   ExternalLink, Trophy, Terminal, Wrench
 } from "lucide-react";
@@ -305,20 +305,6 @@ export default function AboutSection() {
             <p className="font-sans text-sm text-gray-300 leading-relaxed mb-6">
               First-year B.Tech CSE (Robotics and AI) student at Lovely Professional University. Interested in end-to-end robotics—combining embedded electronics, 3D mechanical prototyping, circuit simulation, Python/C++ software, and Edge AI vision.
             </p>
-
-            <div className="space-y-2.5 border-t border-white/10 pt-5 mb-5">
-              {[
-                { icon: MapPin, text: "Punjab / Rajahmundry, India" },
-                { icon: Phone, text: "+91 6281578796" },
-                { icon: Mail, text: "varunkumarreddypadala@gmail.com" },
-                { icon: Globe, text: "varun-portfolio-varunix.vercel.app" },
-              ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-2.5 text-gray-300 font-mono text-xs">
-                  <Icon className="w-3.5 h-3.5 text-cyber-blue flex-shrink-0" />
-                  <span className="break-all">{text}</span>
-                </div>
-              ))}
-            </div>
 
             <div className="flex flex-wrap gap-2 border-t border-white/10 pt-5">
               {["English", "Telugu", "Hindi"].map((lang) => (
