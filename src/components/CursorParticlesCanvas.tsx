@@ -20,87 +20,39 @@ interface Particle {
 }
 
 const COLORS = ["#00fff9", "#ff00c1", "#6366f1", "#3b82f6", "#a855f7"];
+const SHAPES: Particle["shape"][] = ["square", "circle", "diamond"];
+const MAX_PARTICLES = 120;
 
 export default function CursorParticlesCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particlesRef = useRef<Particle[]>([]);
-  const rafRef = useRef<number>(0);
-  const containerElRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Find the parent projects section to track bounds
-    const findSection = () => {
-      const section = document.getElementById("projects-grid-section");
-      containerElRef.current = section;
-      return section;
-    };
+    const particles: Particle[] = [];
+    let containerEl = document.getElementById("projects-grid-section");
+    let rafId = 0;
+    let isRunning = false;
 
     const syncSize = () => {
-      const section = containerElRef.current || findSection();
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
+      containerEl = containerEl || document.getElementById("projects-grid-section");
+      if (!containerEl) return;
+      const rect = containerEl.getBoundingClientRect();
       canvas.width = rect.width;
       canvas.height = rect.height;
     };
 
     syncSize();
     const resizeObserver = new ResizeObserver(syncSize);
-    const section = findSection();
-    if (section) resizeObserver.observe(section);
+    if (containerEl) resizeObserver.observe(containerEl);
 
-    // Global mousemove — check if cursor is inside the section bounds
-    const onMouseMove = (e: MouseEvent) => {
-      const el = containerElRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-
-      // Is the mouse inside the projects section?
-      if (
-        e.clientX < rect.left ||
-        e.clientX > rect.right ||
-        e.clientY < rect.top ||
-        e.clientY > rect.bottom
-      ) {
-        return; // Outside — don't spawn particles
-      }
-
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-
-      // Spawn 3–5 particles per event
-      const count = Math.floor(Math.random() * 3) + 3;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 2 + 0.3;
-        const shapes: Particle["shape"][] = ["square", "circle", "diamond"];
-
-        particlesRef.current.push({
-          x: mx + (Math.random() - 0.5) * 6,
-          y: my + (Math.random() - 0.5) * 6,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6, // Slight upward drift
-          size: Math.random() * 4 + 1.5,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          alpha: 0.9 + Math.random() * 0.1,
-          decay: Math.random() * 0.015 + 0.008,
-          shape: shapes[Math.floor(Math.random() * shapes.length)],
-          rotation: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.08,
-        });
-      }
-    };
-
-    document.addEventListener("mousemove", onMouseMove);
-
-    // Render loop
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const particles = particlesRef.current;
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -108,8 +60,6 @@ export default function CursorParticlesCanvas() {
         p.y += p.vy;
         p.alpha -= p.decay;
         p.rotation += p.rotSpeed;
-
-        // Gravity-like slow deceleration
         p.vy += 0.005;
         p.vx *= 0.998;
 
@@ -121,41 +71,90 @@ export default function CursorParticlesCanvas() {
         ctx.save();
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 8;
         ctx.shadowColor = p.color;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
 
-        switch (p.shape) {
-          case "square":
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-            break;
-          case "circle":
-            ctx.beginPath();
-            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
-            ctx.fill();
-            break;
-          case "diamond":
-            ctx.beginPath();
-            ctx.moveTo(0, -p.size);
-            ctx.lineTo(p.size * 0.6, 0);
-            ctx.lineTo(0, p.size);
-            ctx.lineTo(-p.size * 0.6, 0);
-            ctx.closePath();
-            ctx.fill();
-            break;
+        if (p.shape === "square") {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        } else if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.lineTo(p.size * 0.6, 0);
+          ctx.lineTo(0, p.size);
+          ctx.lineTo(-p.size * 0.6, 0);
+          ctx.closePath();
+          ctx.fill();
         }
 
         ctx.restore();
       }
 
-      rafRef.current = requestAnimationFrame(animate);
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        isRunning = false;
+      }
     };
 
-    rafRef.current = requestAnimationFrame(animate);
+    const startLoop = () => {
+      if (!isRunning) {
+        isRunning = true;
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      const el = containerEl || document.getElementById("projects-grid-section");
+      if (!el) return;
+      containerEl = el;
+      const rect = el.getBoundingClientRect();
+
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return;
+      }
+
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const count = Math.floor(Math.random() * 3) + 2;
+
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= MAX_PARTICLES) particles.shift();
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 2 + 0.3;
+
+        particles.push({
+          x: mx + (Math.random() - 0.5) * 6,
+          y: my + (Math.random() - 0.5) * 6,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          size: Math.random() * 4 + 1.5,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          alpha: 0.9 + Math.random() * 0.1,
+          decay: Math.random() * 0.015 + 0.008,
+          shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.08,
+        });
+      }
+
+      startLoop();
+    };
+
+    document.addEventListener("mousemove", onMouseMove, { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       document.removeEventListener("mousemove", onMouseMove);
     };

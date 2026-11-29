@@ -37,17 +37,18 @@ export default function ParticlesCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    let isVisible = true;
     let width = (canvas.width = canvas.offsetWidth);
     let height = (canvas.height = canvas.offsetHeight);
 
+    const isMobile = width < 768;
+    const triangleCount = isMobile ? 9 : 18;
+    const dotCount = isMobile ? 28 : 60;
+    const maxLinkDistance = 150;
+
     const triangles: ParticleTriangle[] = [];
     const dots: ParticleDot[] = [];
-    
-    // Configs
-    const triangleCount = 18;
-    const dotCount = 60;
-    const maxLinkDistance = 150;
 
     const colors = ["#00f0ff", "#bd00ff", "#ff007f"];
 
@@ -231,12 +232,27 @@ export default function ParticlesCanvas() {
         ctx.restore();
       }
 
-      animationFrameId = requestAnimationFrame(animate);
+      if (isVisible) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
     };
 
-    animate();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const wasVisible = isVisible;
+        isVisible = entry.isIntersecting;
+        if (isVisible && !wasVisible) {
+          animationFrameId = requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    animationFrameId = requestAnimationFrame(animate);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", handleResize);
       if (canvas) {
         canvas.removeEventListener("mousemove", handleMouseMove);

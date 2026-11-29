@@ -11,10 +11,32 @@ import {
   ExternalLink, Trophy, Terminal, Wrench
 } from "lucide-react";
 
+/* Static Tailwind color classes so Tailwind v4 generates all variants cleanly */
+const COLOR_MAP = {
+  "cyber-blue": {
+    text: "text-cyber-blue",
+    border: "border-cyber-blue/40",
+    bg: "bg-cyber-blue",
+  },
+  "cyber-purple": {
+    text: "text-cyber-purple",
+    border: "border-cyber-purple/40",
+    bg: "bg-cyber-purple",
+  },
+} as const;
+
+type AccentColor = keyof typeof COLOR_MAP;
+
 /* ─────────────────────────────────────────
    DATA (from CV + LPU / RISC)
 ───────────────────────────────────────── */
-const skillGroups = [
+const skillGroups: {
+  icon: typeof Terminal;
+  category: string;
+  items: string;
+  level: number;
+  color: AccentColor;
+}[] = [
   {
     icon: Terminal,
     category: "Programming Languages",
@@ -66,7 +88,20 @@ const focusAreas = [
   { icon: Zap, label: "Circuit Simulation" },
 ];
 
-const education = [
+const education: {
+  degree: string;
+  institution: string;
+  url: string | null;
+  location: string;
+  period: string;
+  scoreLabel: string;
+  scoreValue: string;
+  detail: string;
+  logoUrl: string | null;
+  secondaryLogoUrl?: string;
+  initials: string;
+  color: AccentColor;
+}[] = [
   {
     degree: "B.Tech CSE (Robotics & AI)",
     institution: "Lovely Professional University",
@@ -334,18 +369,19 @@ export default function AboutSection() {
             <div className="space-y-4 mb-6">
               {skillGroups.map((skill, i) => {
                 const Icon = skill.icon;
+                const theme = COLOR_MAP[skill.color];
                 return (
                   <div key={skill.category} className="group">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
                       <div className="flex items-center gap-2.5">
-                        <Icon className={`w-4 h-4 text-${skill.color} flex-shrink-0`} />
+                        <Icon className={`w-4 h-4 ${theme.text} flex-shrink-0`} />
                         <span className="font-space font-semibold text-sm text-white">{skill.category}</span>
                       </div>
                       <span className="font-mono text-xs text-gray-300">{skill.items}</span>
                     </div>
                     <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                       <motion.div
-                        className={`h-full rounded-full ${skill.color === "cyber-blue" ? "bg-cyber-blue" : "bg-cyber-purple"}`}
+                        className={`h-full rounded-full ${theme.bg}`}
                         initial={{ width: 0 }}
                         animate={inView ? { width: `${skill.level}%` } : { width: 0 }}
                         transition={{ duration: 1, delay: 0.15 + i * 0.08, ease: "easeOut" }}
@@ -382,7 +418,9 @@ export default function AboutSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {education.map((edu) => (
+            {education.map((edu) => {
+              const theme = COLOR_MAP[edu.color];
+              return (
               <div
                 key={edu.institution}
                 className="anime-panel rounded-sm p-6 relative overflow-hidden flex flex-col justify-between group hover:-translate-y-1 transition-transform duration-300"
@@ -392,20 +430,20 @@ export default function AboutSection() {
 
                 <div>
                   <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-12 h-12 rounded-sm border border-${edu.color}/40 bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
+                    <div className={`w-12 h-12 rounded-sm border ${theme.border} bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
                       {edu.logoUrl ? (
                         <img src={edu.logoUrl} alt={edu.institution} className="w-full h-full object-contain" />
                       ) : (
                         <span className="font-space font-bold text-sm text-slate-900">{edu.initials}</span>
                       )}
                     </div>
-                    {"secondaryLogoUrl" in edu && edu.secondaryLogoUrl && (
-                      <div className={`w-12 h-12 rounded-sm border border-${edu.color}/40 bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
+                    {edu.secondaryLogoUrl && (
+                      <div className={`w-12 h-12 rounded-sm border ${theme.border} bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
                         <img src={edu.secondaryLogoUrl} alt="SASI Institution (Class 11)" className="w-full h-full object-contain" />
                       </div>
                     )}
                     <div>
-                      <span className={`font-mono text-[10px] text-${edu.color} uppercase tracking-wider`}>{edu.period}</span>
+                      <span className={`font-mono text-[10px] ${theme.text} uppercase tracking-wider`}>{edu.period}</span>
                       <h4 className="font-space font-bold text-white text-base leading-snug">{edu.degree}</h4>
                     </div>
                   </div>
@@ -430,10 +468,11 @@ export default function AboutSection() {
 
                 <div className="border-t border-white/10 pt-3 flex items-center justify-between font-mono text-xs">
                   <span className="text-gray-400">{edu.scoreLabel}:</span>
-                  <span className={`font-bold text-${edu.color}`}>{edu.scoreValue}</span>
+                  <span className={`font-bold ${theme.text}`}>{edu.scoreValue}</span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </motion.div>
 

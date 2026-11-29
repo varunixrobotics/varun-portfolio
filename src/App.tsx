@@ -27,10 +27,7 @@ export default function App() {
   };
 
   return (
-    <div id="application-container-root" className="min-h-screen bg-cyber-dark text-white font-sans overflow-x-clip selection:bg-cyber-blue selection:text-cyber-dark relative mesh-gradient">
-      {/* Immersive Background Carbon Texture overlay */}
-      <div className="fixed inset-0 z-0 carbon-fibre opacity-10 pointer-events-none"></div>
-      
+    <div id="application-container-root" className="min-h-screen bg-cyber-dark text-white font-sans overflow-x-clip selection:bg-cyber-blue selection:text-cyber-dark relative anime-sky-gradient">
       {/* Subtle ambient scanline sweep */}
       <div className="scanline-immersive"></div>
       
