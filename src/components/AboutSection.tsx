@@ -4,22 +4,59 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "motion/react";
+import { motion, AnimatePresence, useInView } from "motion/react";
 import {
   Cpu, MapPin, Mail, Phone, Globe, BookOpen,
-  Code2, Eye, Box, Zap, Users, Award, Calendar, ChevronRight
+  Code2, Eye, Box, Zap, Users, Award, Calendar,
+  ExternalLink, Trophy, Terminal, Wrench
 } from "lucide-react";
 
 /* ─────────────────────────────────────────
-   DATA
+   DATA (from CV + LPU / RISC)
 ───────────────────────────────────────── */
-const skills = [
-  { name: "C++ / Python / Embedded C", level: 82, color: "cyber-blue" },
-  { name: "ESP32 / Arduino / LiPo", level: 78, color: "cyber-purple" },
-  { name: "3D CAD & 3D Printing", level: 75, color: "cyber-blue" },
-  { name: "OpenCV & Edge AI", level: 70, color: "cyber-purple" },
-  { name: "Wokwi / ROS 2", level: 65, color: "cyber-blue" },
-  { name: "DC/AC Circuits", level: 72, color: "cyber-purple" },
+const skillGroups = [
+  {
+    icon: Terminal,
+    category: "Programming Languages",
+    items: "C++, Python, Embedded C",
+    level: 82,
+    color: "cyber-blue",
+  },
+  {
+    icon: Cpu,
+    category: "Robotics & Hardware",
+    items: "ESP32, Arduino, Servo Kinematics (SG90/MG995), LiPo Integration",
+    level: 78,
+    color: "cyber-purple",
+  },
+  {
+    icon: Box,
+    category: "Design & Fabrication",
+    items: "3D CAD, 3D Printing, Mechanical Prototyping",
+    level: 75,
+    color: "cyber-blue",
+  },
+  {
+    icon: Eye,
+    category: "AI & Vision",
+    items: "OpenCV, Edge AI, Whisper Tiny, Client-Side Transformers",
+    level: 70,
+    color: "cyber-purple",
+  },
+  {
+    icon: Wrench,
+    category: "Tools & Simulation",
+    items: "Wokwi, Webots, ROS 2, Linux & Git Workflows",
+    level: 68,
+    color: "cyber-blue",
+  },
+  {
+    icon: Zap,
+    category: "Electronics",
+    items: "DC/AC Circuits, Circuit Simulation (ECE131/132)",
+    level: 72,
+    color: "cyber-purple",
+  },
 ];
 
 const focusAreas = [
@@ -31,83 +68,133 @@ const focusAreas = [
 
 const education = [
   {
+    degree: "B.Tech CSE (Robotics & AI)",
     institution: "Lovely Professional University",
-    location: "Punjab, India",
+    url: "https://www.lpu.in/",
+    location: "Phagwara, Punjab, India",
     period: "2026 – Present",
-    detail: "B.Tech CSE (Robotics & AI) · Year 1, Sem 1 · Reg: 12610029",
-    logoUrl: "https://www.lpu.in/lpu-assets/images/logo/social-logo-lpu-small.svg",
-    logoAlt: "LPU",
+    scoreLabel: "Year 1, Semester 1",
+    scoreValue: "Reg. No: 12610029",
+    detail: "Coursework includes C++, Python, and DC/AC Electronics (ECE131/132).",
+    logoUrl: "/logos/lpu.webp",
+    initials: "LPU",
     color: "cyber-blue",
   },
   {
-    institution: "Shiridi Sai Junior College & SASI",
+    degree: "Intermediate (Class XI & XII)",
+    institution: "Shiridi Sai Junior College & SASI Institution",
+    url: null,
     location: "Rajahmundry, Andhra Pradesh",
     period: "2024 – 2025",
-    detail: "Intermediate (Class 11 & 12) · 940 / 1000 (94.0%)",
+    scoreLabel: "Percentage",
+    scoreValue: "940 / 1000 (94.0%)",
+    detail: "Class 11 at SASI Institution and Class 12 at Shiridi Sai Junior College.",
     logoUrl: null,
-    logoAlt: "SASI",
-    color: "cyber-purple",
     initials: "SS",
+    color: "cyber-purple",
   },
   {
+    degree: "Secondary School (Class X)",
     institution: "Bhashyam EM School",
+    url: "https://bhashyam.in/",
     location: "Baba Nagar, Rajahmundry",
     period: "Completed 2024",
-    detail: "Secondary School (Class 10) · 540 / 600 (90.0%)",
+    scoreLabel: "Percentage",
+    scoreValue: "540 / 600 (90.0%)",
+    detail: "Secondary School Certificate.",
     logoUrl: null,
-    logoAlt: "BEM",
-    color: "cyber-blue",
     initials: "BE",
-  },
-];
-
-const clubs = [
-  {
-    name: "RICS Club",
-    fullName: "Robotics & Innovation Club Society",
-    org: "LPU",
-    joined: "11 Nov 2026",
-    role: "Member",
-    logoUrl: null,
-    initials: "RICS",
     color: "cyber-blue",
-    icon: Cpu,
   },
 ];
 
-const certifications = [
-  { name: "Devstorm Achievement Certificate", type: "Hackathon" },
-  { name: "Linux & Git Workflows", type: "Year 1 Learning Track" },
-  { name: "NVIDIA DLI: AI on Jetton / Isaac Sim", type: "Planned" },
-  { name: "ROS 2 for Beginners", type: "Planned" },
+const communities = [
+  {
+    name: "RISC · Robotics and Intelligent System Community",
+    role: "Member",
+    org: "Lovely Professional University",
+    period: "11 November 2026 – Present",
+    logoUrl: "/logos/risc-logo.jpg",
+    links: [
+      { label: "RISC on LinkedIn", url: "https://www.linkedin.com/company/risc-lpu/" },
+      { label: "RISC Website", url: "https://www.risc-lpu.great-site.net/" },
+    ],
+  },
 ];
 
-/* ─────────────────────────────────────────
-   SKILL BAR — fills when in view
-───────────────────────────────────────── */
-interface SkillBarProps { name: string; level: number; color: string; delay: number; }
-function SkillBar({ name, level, color, delay }: SkillBarProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+const certificates = [
+  {
+    title: "Devstorm Achievement Certificate",
+    issuer: "DEVSTORM · LPU Hackathon",
+    status: "Earned · Year 1, Sem 1",
+    planned: false,
+  },
+  {
+    title: "Linux & Git Workflows",
+    issuer: "Year 1 Learning Track",
+    status: "Completed",
+    planned: false,
+  },
+  {
+    title: "NVIDIA DLI: AI on Jetson / Isaac Sim",
+    issuer: "NVIDIA Deep Learning Institute",
+    status: "Target / Planned",
+    planned: true,
+  },
+  {
+    title: "ROS 2 for Beginners",
+    issuer: "Robotics Operating System",
+    status: "Target / Planned",
+    planned: true,
+  },
+];
 
-  return (
-    <div ref={ref} className="space-y-1.5">
-      <div className="flex justify-between items-center">
-        <span className="font-mono text-xs text-gray-300">{name}</span>
-        <span className={`font-mono text-[10px] font-bold text-${color}`}>{level}%</span>
-      </div>
-      <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-        <motion.div
-          className={`h-full rounded-full bg-gradient-to-r ${color === "cyber-blue" ? "from-cyber-blue/80 to-cyber-blue" : "from-cyber-purple/80 to-cyber-purple"} shadow-sm`}
-          style={{ boxShadow: color === "cyber-blue" ? "0 0 8px rgba(0,255,249,0.5)" : "0 0 8px rgba(255,0,193,0.5)" }}
-          initial={{ width: 0 }}
-          animate={inView ? { width: `${level}%` } : { width: 0 }}
-          transition={{ duration: 1.2, delay, ease: "easeOut" }}
-        />
-      </div>
-    </div>
-  );
-}
+const hackathonsList = [
+  {
+    title: "DEVSTORM — Smart Home & Circuit Simulation",
+    org: "LPU Hackathon · Year 1, Semester 1",
+    desc: "Built Squad 0 Eden smart-home automation web dashboard paired with Wokwi hardware circuit simulation; received the Devstorm Achievement Certificate.",
+    links: [
+      { label: "Live Site", url: "https://squad0eden.netlify.app/" },
+      { label: "Wokwi Simulator", url: "https://wokwi.com/projects/473629205791765505" },
+    ],
+  },
+  {
+    title: "CODE-A-THON 2.0 — Smart Queue & Slot Booking",
+    org: "LPU Hackathon · Year 1, Semester 1",
+    desc: "Developed an automated appointment and queue-management web platform with teammates Prabhat Yadav, Prabal Yadav, and Santhosh.",
+    links: [
+      { label: "Live Site", url: "https://code-a-thon-smart-que-line-sys.vercel.app/" },
+    ],
+  },
+];
+
+const activitiesList = [
+  {
+    title: "RISC · Robotics and Intelligent System Community",
+    org: "Joined 11 November 2026 · Lovely Professional University",
+    desc: "Collaborating with fellow robotics and AI builders on embedded systems, autonomous bots, and technical workshops.",
+    links: [
+      { label: "RISC Website", url: "https://www.risc-lpu.great-site.net/" },
+    ],
+  },
+  {
+    title: "Hospital Helper Robot — CSE-111 SDG Initiative",
+    org: "Entrepreneurship CA-2 · Year 1, Semester 1",
+    desc: "Designed an assistive hospital robot concept to reduce contamination risk and staff exhaustion without replacing doctors and nurses.",
+    links: [
+      { label: "Concept Site", url: "https://helper-robot-blue.vercel.app/" },
+    ],
+  },
+  {
+    title: "Wetland Ecosystem Explorer — CHE-110",
+    org: "Environmental Studies CA-2 · Team of 3",
+    desc: "Built an interactive wetland ecosystem web guide and video presentation with Stepin George and Aaroh Jaison.",
+    links: [
+      { label: "Live Site", url: "https://che-wetlands.netlify.app/" },
+    ],
+  },
+];
 
 /* ─────────────────────────────────────────
    TYPEWRITER
@@ -151,6 +238,7 @@ function Typewriter({ texts }: { texts: string[] }) {
 export default function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-80px" });
+  const [activeTab, setActiveTab] = useState<"hackathon" | "activities">("hackathon");
 
   return (
     <section
@@ -162,50 +250,44 @@ export default function AboutSection() {
       <div className="absolute top-0 left-12 w-[1px] h-full bg-gradient-to-b from-cyber-blue/10 via-transparent to-cyber-purple/10 pointer-events-none max-md:hidden" />
       <div className="absolute top-0 right-12 w-[1px] h-full bg-gradient-to-b from-cyber-purple/10 via-transparent to-cyber-blue/10 pointer-events-none max-md:hidden" />
 
-      <div className="max-w-7xl mx-auto w-full relative z-10">
+      <div className="max-w-7xl mx-auto w-full relative z-10 space-y-16">
 
         {/* ── Section Heading ── */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center"
         >
           <div className="flex items-center justify-center gap-2 mb-3 text-cyber-purple font-mono text-xs font-bold uppercase tracking-widest">
             <Users className="w-4 h-4" />
-            <span>OPERATOR_PROFILE // VARUN_KUMAR</span>
+            <span>OPERATOR_PROFILE // PADALA_VARUN</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-space font-medium text-white tracking-tight leading-none mb-4 uppercase">
-            About Me
+            About &amp; Credentials
           </h2>
           <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-cyber-blue to-transparent mx-auto" />
         </motion.div>
 
-        {/* ── Top Grid: Identity + Skills ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-
-          {/* Identity Card */}
+        {/* ── 1. Profile + Skills ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Identity Card (5 cols) */}
           <motion.div
-            initial={{ opacity: 0, x: -32 }}
+            initial={{ opacity: 0, x: -24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="cyber-panel rounded-sm p-7 relative overflow-hidden"
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-5 anime-panel rounded-sm p-7 relative overflow-hidden"
           >
             <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
             <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
 
-            {/* Anime glow aura */}
-            <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cyber-blue/5 blur-2xl pointer-events-none" />
-
             <div className="flex items-start gap-4 mb-6">
-              {/* Avatar initials ring */}
-              <div className="relative flex-shrink-0 w-16 h-16 rounded-full border-2 border-cyber-blue/60 flex items-center justify-center bg-cyber-blue/5 glow-blue">
+              <div className="relative flex-shrink-0 w-16 h-16 rounded-full border-2 border-cyber-blue/60 flex items-center justify-center bg-cyber-blue/10">
                 <span className="font-space font-bold text-xl text-cyber-blue select-none">VK</span>
-                <div className="absolute inset-0 rounded-full border border-dashed border-cyber-purple/30 animate-spin" style={{ animationDuration: "12s" }} />
+                <div className="absolute inset-0 rounded-full border border-dashed border-cyber-purple/40 animate-spin-slow" />
               </div>
-
               <div>
-                <p className="font-mono text-[10px] text-cyber-purple uppercase tracking-widest mb-0.5">// OPERATOR</p>
+                <p className="font-mono text-[10px] text-cyber-purple uppercase tracking-widest mb-0.5">// PROFILE</p>
                 <h3 className="font-space text-2xl font-bold text-white leading-tight">
                   Padala Varun Kumar Reddy
                 </h3>
@@ -213,16 +295,18 @@ export default function AboutSection() {
                   <Typewriter texts={[
                     "Robotics Hardware & Edge AI",
                     "B.Tech CSE (Robotics & AI)",
-                    "1st Year @ LPU",
-                    "Circuit Simulation Enthusiast",
-                    "3D Printing & Prototyping",
+                    "RISC Member @ LPU",
+                    "Circuit & 3D Prototyping",
                   ]} />
                 </p>
               </div>
             </div>
 
-            {/* Contact info */}
-            <div className="space-y-2.5 mb-6 border-t border-white/5 pt-5">
+            <p className="font-sans text-sm text-gray-300 leading-relaxed mb-6">
+              First-year B.Tech CSE (Robotics and AI) student at Lovely Professional University. Interested in end-to-end robotics—combining embedded electronics, 3D mechanical prototyping, circuit simulation, Python/C++ software, and Edge AI vision.
+            </p>
+
+            <div className="space-y-2.5 border-t border-white/10 pt-5 mb-5">
               {[
                 { icon: MapPin, text: "Punjab / Rajahmundry, India" },
                 { icon: Phone, text: "+91 6281578796" },
@@ -236,57 +320,62 @@ export default function AboutSection() {
               ))}
             </div>
 
-            {/* Languages */}
-            <div className="flex flex-wrap gap-2 border-t border-white/5 pt-5">
+            <div className="flex flex-wrap gap-2 border-t border-white/10 pt-5">
               {["English", "Telugu", "Hindi"].map((lang) => (
-                <span key={lang} className="px-3 py-1 rounded-sm border border-cyber-blue/30 bg-cyber-blue/5 font-mono text-[10px] text-cyber-blue tracking-widest uppercase hover:bg-cyber-blue/15 hover:border-cyber-blue/60 transition-all">
+                <span key={lang} className="px-3 py-1 rounded-sm border border-cyber-blue/30 bg-cyber-blue/10 font-mono text-[10px] text-cyber-blue tracking-widest uppercase">
                   {lang}
                 </span>
               ))}
             </div>
-
-            {/* Profile blurb */}
-            <p className="mt-5 font-sans text-sm text-gray-400 leading-relaxed border-t border-white/5 pt-5">
-              First-year B.Tech CSE (Robotics and AI) student at LPU. Interested in end-to-end robotics, combining embedded electronics, 3D mechanical prototyping, circuit simulation, Python/C++ software and Edge AI vision.
-            </p>
           </motion.div>
 
-          {/* Skills Card */}
+          {/* Skills List (7 cols — clean structured rows like reference) */}
           <motion.div
-            initial={{ opacity: 0, x: 32 }}
+            initial={{ opacity: 0, x: 24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="cyber-panel rounded-sm p-7 relative overflow-hidden"
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="lg:col-span-7 anime-panel rounded-sm p-7 relative overflow-hidden"
           >
             <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
             <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
 
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-cyber-purple/5 blur-2xl pointer-events-none" />
-
-            <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest border-b border-white/5 pb-4">
+            <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest border-b border-white/10 pb-3">
               <Code2 className="w-4 h-4" />
-              <span>Technical Skills</span>
+              <span>Skills &amp; Technical Stack</span>
             </div>
 
-            <div className="space-y-5 mb-8">
-              {skills.map(({ name, level, color }, i) => (
-                <div key={name}>
-                  <SkillBar name={name} level={level} color={color} delay={i * 0.1} />
-                </div>
-              ))}
+            <div className="space-y-4 mb-6">
+              {skillGroups.map((skill, i) => {
+                const Icon = skill.icon;
+                return (
+                  <div key={skill.category} className="group">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+                      <div className="flex items-center gap-2.5">
+                        <Icon className={`w-4 h-4 text-${skill.color} flex-shrink-0`} />
+                        <span className="font-space font-semibold text-sm text-white">{skill.category}</span>
+                      </div>
+                      <span className="font-mono text-xs text-gray-300">{skill.items}</span>
+                    </div>
+                    <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                      <motion.div
+                        className={`h-full rounded-full ${skill.color === "cyber-blue" ? "bg-cyber-blue" : "bg-cyber-purple"}`}
+                        initial={{ width: 0 }}
+                        animate={inView ? { width: `${skill.level}%` } : { width: 0 }}
+                        transition={{ duration: 1, delay: 0.15 + i * 0.08, ease: "easeOut" }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Focus areas */}
-            <div className="border-t border-white/5 pt-5">
-              <p className="font-mono text-[10px] text-gray-500 uppercase tracking-widest mb-4">Focus Areas</p>
-              <div className="grid grid-cols-2 gap-3">
+            <div className="border-t border-white/10 pt-5">
+              <p className="font-mono text-[10px] text-cyber-purple uppercase tracking-widest mb-3">Focus Areas</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {focusAreas.map(({ icon: Icon, label }) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-sm border border-white/8 bg-white/3 hover:border-cyber-blue/40 hover:bg-cyber-blue/8 transition-all duration-300 group"
-                  >
-                    <Icon className="w-4 h-4 text-cyber-blue/60 group-hover:text-cyber-blue transition-colors" />
-                    <span className="font-mono text-[10px] text-gray-400 group-hover:text-white transition-colors">{label}</span>
+                  <div key={label} className="flex items-center gap-2 px-3 py-2 rounded-sm border border-white/10 bg-white/5 hover:border-cyber-blue/40 transition-colors">
+                    <Icon className="w-3.5 h-3.5 text-cyber-blue flex-shrink-0" />
+                    <span className="font-mono text-[10px] text-gray-200">{label}</span>
                   </div>
                 ))}
               </div>
@@ -294,142 +383,241 @@ export default function AboutSection() {
           </motion.div>
         </div>
 
-        {/* ── Clubs / Memberships ── */}
+        {/* ── 2. Education (with Logos, Links & Scores) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="mb-10"
-        >
-          <div className="flex items-center gap-2 mb-5 font-mono text-xs text-cyber-purple font-bold uppercase tracking-widest">
-            <Users className="w-4 h-4" />
-            <span>Club Memberships</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {clubs.map((club) => (
-              <div
-                key={club.name}
-                className="cyber-panel rounded-sm p-5 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300"
-              >
-                <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
-                <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
-                {/* Anime aura pulse */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-cyber-blue/5 to-transparent pointer-events-none" />
-
-                <div className="flex items-center gap-4 mb-4">
-                  {/* Logo badge */}
-                  <div className="w-14 h-14 rounded-full border-2 border-cyber-blue/50 flex items-center justify-center bg-cyber-blue/8 glow-blue flex-shrink-0 group-hover:border-cyber-blue transition-colors">
-                    <club.icon className="w-7 h-7 text-cyber-blue" />
-                  </div>
-                  <div>
-                    <p className="font-space font-bold text-white text-base leading-tight">{club.name}</p>
-                    <p className="font-mono text-[10px] text-gray-400">{club.fullName}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 font-mono text-[10px]">
-                  <div className="flex items-center gap-2 text-gray-400">
-                    <BookOpen className="w-3 h-3 text-cyber-blue" />
-                    <span>{club.org}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-400">
-                    <Calendar className="w-3 h-3 text-cyber-blue" />
-                    <span>Joined: <span className="text-cyber-blue font-bold">{club.joined}</span></span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-400">
-                    <ChevronRight className="w-3 h-3 text-cyber-purple" />
-                    <span>Role: <span className="text-cyber-purple font-bold">{club.role}</span></span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* ── Education Timeline ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mb-10"
+          transition={{ duration: 0.5, delay: 0.2 }}
         >
           <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest">
             <BookOpen className="w-4 h-4" />
             <span>Education</span>
           </div>
 
-          <div className="relative pl-6 border-l border-cyber-blue/20 space-y-7">
-            {education.map((edu, idx) => (
-              <motion.div
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {education.map((edu) => (
+              <div
                 key={edu.institution}
-                initial={{ opacity: 0, x: -20 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.5, delay: 0.35 + idx * 0.1 }}
-                className="relative"
+                className="anime-panel rounded-sm p-6 relative overflow-hidden flex flex-col justify-between group hover:-translate-y-1 transition-transform duration-300"
               >
-                {/* Timeline node */}
-                <div className="absolute -left-[1.65rem] top-3 w-3.5 h-3.5 rounded-full border-2 border-cyber-blue bg-cyber-dark flex items-center justify-center">
-                  <div className="w-1.5 h-1.5 rounded-full bg-cyber-blue animate-pulse" />
-                </div>
+                <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
+                <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
 
-                <div className="cyber-panel rounded-sm p-5 relative overflow-hidden group hover:border-cyber-blue/40 transition-all duration-300">
-                  <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
-
-                  <div className="flex items-start gap-4">
-                    {/* Logo */}
-                    <div className={`flex-shrink-0 w-12 h-12 rounded-sm border border-${edu.color}/40 bg-${edu.color}/8 flex items-center justify-center overflow-hidden`}>
+                <div>
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className={`w-12 h-12 rounded-sm border border-${edu.color}/40 bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
                       {edu.logoUrl ? (
-                        <img src={edu.logoUrl} alt={edu.logoAlt} className="w-10 h-10 object-contain" />
+                        <img src={edu.logoUrl} alt={edu.institution} className="w-full h-full object-contain" />
                       ) : (
-                        <span className={`font-space font-bold text-xs text-${edu.color}`}>{edu.initials}</span>
+                        <span className="font-space font-bold text-sm text-slate-900">{edu.initials}</span>
                       )}
                     </div>
+                    <div>
+                      <span className={`font-mono text-[10px] text-${edu.color} uppercase tracking-wider`}>{edu.period}</span>
+                      <h4 className="font-space font-bold text-white text-base leading-snug">{edu.degree}</h4>
+                    </div>
+                  </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
-                        <h4 className="font-space font-semibold text-white text-sm leading-tight">{edu.institution}</h4>
-                        <span className={`font-mono text-[9px] text-${edu.color} border border-${edu.color}/30 px-2 py-0.5 rounded whitespace-nowrap`}>{edu.period}</span>
+                  {edu.url ? (
+                    <a
+                      href={edu.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-sans font-semibold text-sm text-cyber-blue hover:underline mb-1"
+                    >
+                      <span>{edu.institution}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <p className="font-sans font-semibold text-sm text-cyber-purple mb-1">{edu.institution}</p>
+                  )}
+
+                  <p className="font-mono text-[11px] text-gray-400 mb-3">{edu.location}</p>
+                  <p className="font-sans text-xs text-gray-300 leading-relaxed mb-4">{edu.detail}</p>
+                </div>
+
+                <div className="border-t border-white/10 pt-3 flex items-center justify-between font-mono text-xs">
+                  <span className="text-gray-400">{edu.scoreLabel}:</span>
+                  <span className={`font-bold text-${edu.color}`}>{edu.scoreValue}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* ── 3. Technical Communities & Organisation (Timeline Style) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5, delay: 0.25 }}
+        >
+          <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-purple font-bold uppercase tracking-widest">
+            <Users className="w-4 h-4" />
+            <span>Technical Communities &amp; Organisation</span>
+          </div>
+
+          <ol className="relative pl-6 border-l-2 border-cyber-purple/30 space-y-6">
+            {communities.map((club) => (
+              <li key={club.name} className="relative">
+                <span className="absolute -left-[31px] top-6 w-3.5 h-3.5 rounded-full border-2 border-cyber-purple bg-cyber-dark flex items-center justify-center">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyber-purple animate-pulse" />
+                </span>
+
+                <div className="anime-panel rounded-sm p-6 relative overflow-hidden">
+                  <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
+                  <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
+
+                  <div className="flex items-center gap-2 font-mono text-xs text-cyber-blue mb-4">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>{club.period}</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <img
+                      src={club.logoUrl}
+                      alt={club.name}
+                      className="w-16 h-16 rounded-sm object-cover border border-cyber-blue/40 bg-white flex-shrink-0"
+                    />
+                    <div className="flex-1">
+                      <h3 className="font-space font-bold text-lg sm:text-xl text-white mb-1">
+                        {club.name}
+                      </h3>
+                      <p className="font-mono text-xs text-gray-300 mb-3">
+                        <span className="text-cyber-purple font-semibold">{club.role}</span> · {club.org}
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        {club.links.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-cyber-blue/40 bg-cyber-blue/10 hover:bg-cyber-blue/20 font-mono text-[11px] text-cyber-blue transition-colors"
+                          >
+                            <span>{link.label}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ))}
                       </div>
-                      <p className="font-mono text-[10px] text-cyber-blue mb-1">{edu.location}</p>
-                      <p className="font-sans text-xs text-gray-400">{edu.detail}</p>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ol>
         </motion.div>
 
-        {/* ── Certifications ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          <div className="flex items-center gap-2 mb-5 font-mono text-xs text-cyber-purple font-bold uppercase tracking-widest">
-            <Award className="w-4 h-4" />
-            <span>Certifications &amp; Learning</span>
-          </div>
+        {/* ── 4. Certificates & Learning + Activities & Hackathon Tabs ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Certificates (5 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="lg:col-span-5"
+          >
+            <div className="flex items-center gap-2 mb-5 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest">
+              <Award className="w-4 h-4" />
+              <span>Certificates &amp; Learning</span>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {certifications.map((cert, idx) => (
-              <motion.div
-                key={cert.name}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={inView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ duration: 0.4, delay: 0.45 + idx * 0.07 }}
-                className={`cyber-panel rounded-sm px-5 py-4 flex items-start gap-3 group hover:-translate-y-0.5 transition-transform duration-300 ${cert.type === "Planned" ? "opacity-60" : ""}`}
-              >
-                <div className="w-1.5 h-1.5 rounded-full bg-cyber-blue mt-1.5 flex-shrink-0 group-hover:bg-cyber-purple transition-colors" />
-                <div>
-                  <p className="font-sans text-sm text-white">{cert.name}</p>
-                  <p className={`font-mono text-[10px] mt-0.5 ${cert.type === "Planned" ? "text-gray-500" : "text-cyber-blue"}`}>{cert.type}</p>
+            <div className="space-y-3">
+              {certificates.map((cert) => (
+                <div
+                  key={cert.title}
+                  className={`anime-panel rounded-sm p-4 relative ${cert.planned ? "opacity-75" : ""}`}
+                >
+                  <p className="font-space font-semibold text-sm text-white">{cert.title}</p>
+                  <div className="flex items-center justify-between gap-2 mt-1 font-mono text-[10px]">
+                    <span className="text-gray-400">{cert.issuer}</span>
+                    <span className={cert.planned ? "text-cyber-purple" : "text-cyber-blue font-bold"}>
+                      {cert.status}
+                    </span>
+                  </div>
                 </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Activities & Hackathon Tabs (7 cols — interactive like reference) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="lg:col-span-7"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div className="flex items-center gap-2 font-mono text-xs text-cyber-purple font-bold uppercase tracking-widest">
+                <Trophy className="w-4 h-4" />
+                <span>Activities &amp; Hackathons</span>
+              </div>
+
+              {/* Interactive Tab Switcher */}
+              <div className="flex gap-2" role="tablist" aria-label="Participation category">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "hackathon"}
+                  onClick={() => setActiveTab("hackathon")}
+                  className={`px-4 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
+                    activeTab === "hackathon"
+                      ? "bg-cyber-purple/20 border-cyber-purple text-white"
+                      : "bg-transparent border-white/15 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Hackathons
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "activities"}
+                  onClick={() => setActiveTab("activities")}
+                  className={`px-4 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
+                    activeTab === "activities"
+                      ? "bg-cyber-blue/20 border-cyber-blue text-white"
+                      : "bg-transparent border-white/15 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Activities
+                </button>
+              </div>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-4"
+              >
+                {(activeTab === "hackathon" ? hackathonsList : activitiesList).map((entry) => (
+                  <div key={entry.title} className="anime-panel rounded-sm p-5 relative">
+                    <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
+                    <p className="font-mono text-[10px] text-cyber-blue uppercase tracking-wider mb-1">{entry.org}</p>
+                    <h4 className="font-space font-bold text-base text-white mb-2">{entry.title}</h4>
+                    <p className="font-sans text-xs text-gray-300 leading-relaxed mb-3">{entry.desc}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {entry.links.map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm border border-cyber-blue/35 bg-cyber-blue/10 hover:bg-cyber-blue/20 font-mono text-[10px] text-cyber-blue transition-colors"
+                        >
+                          <span>{link.label}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </motion.div>
-            ))}
-          </div>
-        </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </div>
 
       </div>
     </section>
