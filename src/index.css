@@ -117,7 +117,10 @@ body {
     content: " ";
     display: block;
     position: absolute;
-    top: 0; left: 0; bottom: 0; right: 0;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
     background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
     z-index: 10;
     background-size: 100% 4px, 6px 100%;
@@ -136,7 +139,7 @@ body {
   /* Cyber Grid */
   .cyber-grid {
     background-size: 50px 50px;
-    background-image: 
+    background-image:
       linear-gradient(to right, rgba(0, 255, 249, 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(0, 255, 249, 0.04) 1px, transparent 1px);
     background-position: center;
@@ -149,27 +152,75 @@ body {
 
   /* Futuristic Anime-Mecha Speedlines & Chamfered Frame */
   .anime-speedlines {
-    background-image: repeating-linear-gradient(
-      -25deg,
-      rgba(0, 255, 249, 0.03) 0px,
-      rgba(0, 255, 249, 0.03) 1px,
-      transparent 1px,
-      transparent 28px
-    );
+    background-image: repeating-linear-gradient(-25deg,
+        rgba(0, 255, 249, 0.03) 0px,
+        rgba(0, 255, 249, 0.03) 1px,
+        transparent 1px,
+        transparent 28px);
   }
 
   .anime-chamfer {
-    clip-path: polygon(
-      14px 0%,
-      100% 0%,
-      100% calc(100% - 14px),
-      calc(100% - 14px) 100%,
-      0% 100%,
-      0% 14px
-    );
+    clip-path: polygon(14px 0%,
+        100% 0%,
+        100% calc(100% - 14px),
+        calc(100% - 14px) 100%,
+        0% 100%,
+        0% 14px);
   }
 
-  /* Custom Scrollbar for premium dark theme */
+  /* ============================================================
+   ANIME / FUTURISTIC INTERACTABLES
+   ============================================================ */
+
+  /* Rotating slow spin for avatar aura */
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 12s linear infinite;
+  }
+
+  /* Floating particle drift */
+  @keyframes float-y {
+    0%, 100% { transform: translateY(0px);  }
+    50%       { transform: translateY(-10px); }
+  }
+  .animate-float {
+    animation: float-y 4s ease-in-out infinite;
+  }
+
+  /* Neon text flicker (anime terminal style) */
+  @keyframes neon-flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96%           { opacity: 0.6; }
+    97%           { opacity: 1;   }
+    98%           { opacity: 0.4; }
+    99%           { opacity: 1;   }
+  }
+  .animate-neon-flicker {
+    animation: neon-flicker 4s infinite;
+  }
+
+  /* Skill bar shimmer */
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position:  200% center; }
+  }
+  .skill-shimmer {
+    background: linear-gradient(90deg, transparent 25%, rgba(0,255,249,0.15) 50%, transparent 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2.5s linear infinite;
+  }
+
+  /* HUD border subtle pulse for about panels */
+  @keyframes hud-pulse {
+    0%, 100% { box-shadow: 0 0 0px rgba(0,255,249,0.0); }
+    50%       { box-shadow: 0 0 12px rgba(0,255,249,0.12); }
+  }
+  .hud-pulse {
+    animation: hud-pulse 3s ease-in-out infinite;
+  }
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
