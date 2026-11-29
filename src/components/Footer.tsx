@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowUp, Cpu, Github, Instagram, Linkedin, Mail, Phone, Youtube } from "lucide-react";
-import { PilotProfile } from "../data/portfolioData";
+import { Cpu, Terminal, Shield, ArrowUp, Mail, Linkedin, Github, Youtube, Instagram, Facebook } from "lucide-react";
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -17,138 +16,149 @@ export default function Footer() {
   return (
     <footer
       id="portfolio-footer-section"
-      className="relative border-t border-sky-500/20 py-14 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      className="relative bg-transparent border-t border-white/5 py-16 px-4 sm:px-6 lg:px-8 overflow-hidden"
     >
+      {/* Decorative cyber grid in footer background */}
+      <div className="absolute inset-0 cyber-grid opacity-5 pointer-events-none"></div>
+
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* Top Row */}
-        <div className="flex flex-col md:flex-row items-center justify-between mb-10 pb-6 border-b border-sky-500/15 gap-4">
+
+        {/* Top Segment: Brand logo text and scroll back button */}
+        <div className="flex flex-col md:flex-row items-center justify-between mb-10 pb-8 border-b border-white/5 gap-6">
           <div className="flex items-center gap-3">
-            <Cpu className="w-5 h-5 text-[var(--accent-sky)]" />
+            <Cpu className="w-5 h-5 text-cyber-blue animate-pulse-slow" />
             <div className="font-space">
-              <span className="font-bold tracking-tight text-[var(--text-main)] text-lg">
-                {PilotProfile.fullName}
-              </span>
-              <span className="font-mono text-xs text-[var(--accent-sakura)] ml-2 font-bold">
-                // VARUNIX ROBOTICS
-              </span>
+              <span className="font-bold tracking-wider text-white text-lg">VARUNIX</span>
+              <span className="font-mono text-xs text-cyber-purple ml-2 tracking-widest font-bold">ROBOTICS</span>
             </div>
           </div>
 
+          {/* Scroll to Top Action Button */}
           <button
-            type="button"
             onClick={scrollToTop}
-            className="flex items-center gap-2 anime-panel px-4 py-2 rounded-xl font-mono text-xs font-bold text-[var(--accent-sky)] hover:bg-sky-500 hover:text-white transition-all min-h-[42px] cursor-pointer"
+            className="flex items-center gap-2 border border-cyber-blue/30 bg-cyber-blue/5 hover:bg-cyber-blue/15 text-cyber-blue px-4 py-2 font-mono text-[10px] tracking-widest uppercase rounded-sm transition-all duration-300 pointer-events-auto touch-manipulation min-h-[44px] hover:glow-blue active:scale-95"
             aria-label="Scroll back to top"
           >
-            <span>Back to Top</span>
-            <ArrowUp className="w-4 h-4" />
+            <span>Back to Summit</span>
+            <ArrowUp className="w-4 h-4 animate-bounce" />
           </button>
         </div>
 
-        {/* Center Info Grid */}
+        {/* Center Grid: Navigation links, Telemetry stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
-          {/* Contact & Socials */}
-          <div className="space-y-3 sm:col-span-2">
-            <h4 className="font-mono text-xs text-[var(--accent-sakura)] font-bold uppercase tracking-widest">
-              Connect & Social Links
-            </h4>
-            <p className="font-sans text-sm text-[var(--text-muted)] leading-relaxed max-w-md">
-              Open to robotics hardware builds, Edge AI prototypes, and campus hackathons.
+
+          {/* Block 1: Brief and Socials */}
+          <div className="space-y-4">
+            <h4 className="font-mono text-[11px] text-cyber-purple font-bold uppercase tracking-widest">I may do these</h4>
+            <p className="font-sans text-xs text-gray-200 leading-relaxed font-medium">
+              Engineering advanced cybernetics and micro-actuators for harsh, extreme, and orbital operations. Custom systems engineered on demand.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-3 pt-2">
               <a
-                href={`mailto:${PilotProfile.email}`}
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sky)]"
-                aria-label="Email"
+                href="mailto:varunix.robotics@gmail.com"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
+                aria-label="Email Contact"
               >
                 <Mail className="w-4 h-4" />
               </a>
               <a
-                href={`tel:${PilotProfile.phone.replace(/\s+/g, "")}`}
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sakura)]"
-                aria-label="Phone"
-              >
-                <Phone className="w-4 h-4" />
-              </a>
-              <a
-                href={PilotProfile.links.linkedin}
+                href="https://www.linkedin.com/in/padala-varun-kumar-reddy-robotics-ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sky)]"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
                 aria-label="LinkedIn"
               >
                 <Linkedin className="w-4 h-4" />
               </a>
               <a
-                href={PilotProfile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sky)]"
+                href="https://github.com/varunixrobotics"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
                 aria-label="GitHub"
               >
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href={PilotProfile.links.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sakura)]"
+                href="https://www.instagram.com/varun_varunix/"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
+                aria-label="Instagram"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.youtube.com/@Varunix-robotics"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
                 aria-label="YouTube"
               >
                 <Youtube className="w-4 h-4" />
               </a>
               <a
-                href={PilotProfile.links.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl anime-panel text-[var(--text-main)] hover:text-[var(--accent-sakura)]"
-                aria-label="Instagram"
+                href="#"
+                className="p-2 border border-white/20 rounded hover:border-cyber-blue hover:text-cyber-blue text-gray-100 hover:glow-blue transition-all duration-350 min-h-[40px] min-w-[40px] flex items-center justify-center bg-white/5"
+                aria-label="Facebook"
               >
-                <Instagram className="w-4 h-4" />
+                <Facebook className="w-4 h-4" />
               </a>
             </div>
           </div>
 
-          {/* Education & Club */}
-          <div className="space-y-2.5">
-            <h4 className="font-mono text-xs text-[var(--accent-sky)] font-bold uppercase tracking-widest">
-              Campus & Club
-            </h4>
-            <p className="font-sans text-sm font-semibold text-[var(--text-main)]">
-              Lovely Professional University
-            </p>
-            <p className="font-mono text-xs text-[var(--text-muted)]">
-              B.Tech CSE (Robotics & AI)
-            </p>
-            <p className="font-mono text-xs text-[var(--accent-sakura)] font-semibold">
-              RICS Club • Joined 11 Nov 2026
-            </p>
+          {/* Block 2: Location and Coordinates */}
+          <div className="space-y-4">
+            <h4 className="font-mono text-[11px] text-cyber-purple font-bold uppercase tracking-widest">studying-currently-in</h4>
+            <div className="font-mono text-xs text-gray-200 space-y-2.5">
+              <div>
+                <p className="text-white font-medium">Study at LOVELY PROFESSIONAL UNIVERSITY-INDIA</p>
+                <p className="text-[10px] text-cyber-blue/80 font-bold tracking-wider">31.2536° N, 75.7037° E</p>
+              </div>
+              <div>
+                <p className="text-white font-medium">Temporarily Unavailable</p>
+                <p className="text-[10px] text-cyber-blue/50 font-bold tracking-wider">----N, ----E</p>
+              </div>
+            </div>
           </div>
 
-          {/* Direct Details */}
-          <div className="space-y-2.5">
-            <h4 className="font-mono text-xs text-[var(--accent-indigo)] font-bold uppercase tracking-widest">
-              Direct Contact
-            </h4>
-            <p className="font-mono text-xs text-[var(--text-main)] break-all">
-              {PilotProfile.email}
-            </p>
-            <p className="font-mono text-xs text-[var(--text-muted)]">
-              {PilotProfile.phone}
-            </p>
-            <p className="font-mono text-xs text-[var(--text-subtle)]">
-              {PilotProfile.location}
-            </p>
+          {/* Block 3: Engineering Focus */}
+          <div className="space-y-4">
+            <h4 className="font-mono text-[11px] text-cyber-purple font-bold uppercase tracking-widest">engineering-focus</h4>
+            <div className="font-mono text-xs text-gray-200 space-y-2">
+              <p className="hover:text-cyber-blue transition-colors cursor-pointer">• Hackathons</p>
+              <p className="hover:text-cyber-blue transition-colors cursor-pointer">• Learning Python and ML</p>
+              <p className="hover:text-cyber-blue transition-colors cursor-pointer">• Soft Robotics</p>
+              <p className="hover:text-cyber-blue transition-colors cursor-pointer">• BLDC and Drone engineering</p>
+            </div>
+          </div>
+
+          {/* Block 4: System Logs / Diagnostics */}
+          <div className="space-y-4">
+            <h4 className="font-mono text-[11px] text-cyber-purple font-bold uppercase tracking-widest">04 // DIAGNOSTICS</h4>
+            <div className="bg-white/5 border border-white/10 p-3 rounded-sm font-mono text-[9px] text-gray-200 space-y-1">
+              <div className="flex justify-between">
+                <span>PORT_3000:</span>
+                <span className="text-cyber-blue font-bold">ONLINE</span>
+              </div>
+              <div className="flex justify-between">
+                <span>NODE_SERVER:</span>
+                <span className="text-cyber-purple font-bold">STANDBY</span>
+              </div>
+              <div className="flex justify-between">
+                <span>SSL_CERT:</span>
+                <span className="text-cyber-blue">SECURE</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Bottom copyright segment */}
+        <div className="flex flex-col sm:flex-row items-center justify-between border-t border-white/5 pt-8 text-center sm:text-left gap-4">
+          <div className="font-mono text-[9px] text-gray-400">
+            <span>© {new Date().getFullYear()} VARUNIX ROBOTICS CO. ALL RIGHTS RESERVED.</span>
+          </div>
+          <div className="flex items-center gap-3 font-mono text-[8px] text-gray-400">
+            <Shield className="w-3.5 h-3.5 text-cyber-purple" />
+            <span>// SECURE DATA TRANSMISSION PROTOCOL INSECURE IN IFRAME</span>
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between border-t border-sky-500/15 pt-6 text-center sm:text-left gap-3 font-mono text-[11px] text-[var(--text-subtle)]">
-          <span>
-            © {new Date().getFullYear()} {PilotProfile.fullName} ({PilotProfile.brandName})
-          </span>
-          <span>Reg No: {PilotProfile.registrationNo} • Built with React & Vite</span>
-        </div>
       </div>
     </footer>
   );
