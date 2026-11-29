@@ -38,11 +38,11 @@ export default function App() {
         {/* 1. Full screen Cybernetic Hero Segment */}
         <Hero onEnter={handleEnterExperienceScroll} />
 
-        {/* 2. About Me / Profile Section */}
-        <AboutSection />
-
-        {/* 3. Interactive Bento Projects grid */}
+        {/* 2. Interactive Bento Projects grid */}
         <ProjectGrid onSelectProject={(project) => setSelectedProject(project)} />
+
+        {/* 3. About Me / Profile Section */}
+        <AboutSection />
 
         {/* 3. Futuristic Credit Deck Footer */}
         <Footer />
