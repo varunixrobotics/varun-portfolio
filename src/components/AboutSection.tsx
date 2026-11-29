@@ -19,42 +19,42 @@ const skillGroups = [
     icon: Terminal,
     category: "Programming Languages",
     items: "C++, Python, Embedded C",
-    level: 82,
+    level: 35,
     color: "cyber-blue",
   },
   {
     icon: Cpu,
     category: "Robotics & Hardware",
     items: "ESP32, Arduino, Servo Kinematics (SG90/MG995), LiPo Integration",
-    level: 78,
+    level: 62,
     color: "cyber-purple",
   },
   {
     icon: Box,
     category: "Design & Fabrication",
     items: "3D CAD, 3D Printing, Mechanical Prototyping",
-    level: 75,
+    level: 58,
     color: "cyber-blue",
   },
   {
     icon: Eye,
     category: "AI & Vision",
     items: "OpenCV, Edge AI, Whisper Tiny, Client-Side Transformers",
-    level: 70,
+    level: 28,
     color: "cyber-purple",
   },
   {
     icon: Wrench,
     category: "Tools & Simulation",
     items: "Wokwi, Webots, ROS 2, Linux & Git Workflows",
-    level: 68,
+    level: 38,
     color: "cyber-blue",
   },
   {
     icon: Zap,
     category: "Electronics",
     items: "DC/AC Circuits, Circuit Simulation (ECE131/132)",
-    level: 72,
+    level: 42,
     color: "cyber-purple",
   },
 ];
@@ -89,7 +89,8 @@ const education = [
     scoreLabel: "Percentage",
     scoreValue: "940 / 1000 (94.0%)",
     detail: "Class 11 at SASI Institution and Class 12 at Shiridi Sai Junior College.",
-    logoUrl: null,
+    logoUrl: "/logos/shirdi-sai.webp",
+    secondaryLogoUrl: "/logos/sasi.jpg",
     initials: "SS",
     color: "cyber-purple",
   },
@@ -102,7 +103,7 @@ const education = [
     scoreLabel: "Percentage",
     scoreValue: "540 / 600 (90.0%)",
     detail: "Secondary School Certificate.",
-    logoUrl: null,
+    logoUrl: "/logos/bhashyam.webp",
     initials: "BE",
     color: "cyber-blue",
   },
@@ -390,7 +391,7 @@ export default function AboutSection() {
                 <span className="hud-corner hud-bl" /><span className="hud-corner hud-br" />
 
                 <div>
-                  <div className="flex items-center gap-4 mb-4">
+                  <div className="flex items-center gap-3 mb-4">
                     <div className={`w-12 h-12 rounded-sm border border-${edu.color}/40 bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
                       {edu.logoUrl ? (
                         <img src={edu.logoUrl} alt={edu.institution} className="w-full h-full object-contain" />
@@ -398,6 +399,11 @@ export default function AboutSection() {
                         <span className="font-space font-bold text-sm text-slate-900">{edu.initials}</span>
                       )}
                     </div>
+                    {"secondaryLogoUrl" in edu && edu.secondaryLogoUrl && (
+                      <div className={`w-12 h-12 rounded-sm border border-${edu.color}/40 bg-white/95 flex items-center justify-center overflow-hidden flex-shrink-0 p-1`}>
+                        <img src={edu.secondaryLogoUrl} alt="SASI Institution (Class 11)" className="w-full h-full object-contain" />
+                      </div>
+                    )}
                     <div>
                       <span className={`font-mono text-[10px] text-${edu.color} uppercase tracking-wider`}>{edu.period}</span>
                       <h4 className="font-space font-bold text-white text-base leading-snug">{edu.degree}</h4>
