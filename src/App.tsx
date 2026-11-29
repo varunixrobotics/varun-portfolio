@@ -44,15 +44,15 @@ export default function App() {
             <img
               src="/bg/anime-night-desktop.jpg"
               alt=""
-              className="hidden md:block w-full h-full object-cover object-center brightness-[0.42] contrast-[1.06]"
+              className="hidden md:block w-full h-full object-cover object-center brightness-[0.68] contrast-[1.05]"
             />
             <img
               src="/bg/anime-night-mobile.jpg"
               alt=""
-              className="block md:hidden w-full h-full object-cover object-center brightness-[0.42] contrast-[1.06]"
+              className="block md:hidden w-full h-full object-cover object-center brightness-[0.68] contrast-[1.05]"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#07040f]/80 via-[#07040f]/45 to-[#07040f]/85" />
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#070420]/40 via-transparent to-[#280628]/35" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#07040f]/55 via-[#07040f]/20 to-[#07040f]/60" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#070420]/25 via-transparent to-[#280628]/20" />
           </div>
 
           <div className="relative z-10 -mt-[100vh]">
