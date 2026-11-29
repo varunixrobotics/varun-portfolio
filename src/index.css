@@ -2,35 +2,35 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #e4ecf8;
-  --bg-canvas-alt: #ebe6f7;
-  --bg-surface: rgba(242, 246, 253, 0.88);
-  --bg-surface-strong: #f2f6fd;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #64748b;
-  --border-hud: rgba(2, 132, 199, 0.24);
-  --border-sakura: rgba(236, 72, 153, 0.28);
-  --accent-sky: #0284c7;
-  --accent-sakura: #db2777;
-  --accent-indigo: #4f46e5;
-  --panel-shadow: 0 14px 32px -12px rgba(30, 58, 138, 0.14), 4px 4px 0px rgba(2, 132, 199, 0.12);
+  --bg-canvas: #07040f;
+  --bg-canvas-alt: #0b0518;
+  --bg-surface: rgba(14, 8, 28, 0.88);
+  --bg-surface-strong: #0d0620;
+  --text-main: #f0e8ff;
+  --text-muted: #c4b8e0;
+  --text-subtle: #8b7aad;
+  --border-hud: rgba(56, 180, 255, 0.28);
+  --border-sakura: rgba(255, 80, 180, 0.30);
+  --accent-sky: #38b4ff;
+  --accent-sakura: #ff50b4;
+  --accent-indigo: #a78bfa;
+  --panel-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.7), 4px 4px 0px rgba(56, 180, 255, 0.10);
 }
 
 [data-theme="twilight"] {
-  --bg-canvas: #0f172a;
-  --bg-canvas-alt: #1a1b3a;
-  --bg-surface: rgba(22, 32, 58, 0.85);
-  --bg-surface-strong: #16203a;
-  --text-main: #e2e8f0;
-  --text-muted: #cbd5e1;
-  --text-subtle: #94a3b8;
-  --border-hud: rgba(56, 189, 248, 0.28);
-  --border-sakura: rgba(244, 114, 182, 0.32);
-  --accent-sky: #38bdf8;
-  --accent-sakura: #f472b6;
-  --accent-indigo: #818cf8;
-  --panel-shadow: 0 16px 36px -12px rgba(2, 6, 23, 0.65), 4px 4px 0px rgba(56, 189, 248, 0.14);
+  --bg-canvas: #07040f;
+  --bg-canvas-alt: #0b0518;
+  --bg-surface: rgba(14, 8, 28, 0.88);
+  --bg-surface-strong: #0d0620;
+  --text-main: #f0e8ff;
+  --text-muted: #c4b8e0;
+  --text-subtle: #8b7aad;
+  --border-hud: rgba(56, 180, 255, 0.28);
+  --border-sakura: rgba(255, 80, 180, 0.30);
+  --accent-sky: #38b4ff;
+  --accent-sakura: #ff50b4;
+  --accent-indigo: #a78bfa;
+  --panel-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.8), 4px 4px 0px rgba(56, 180, 255, 0.12);
 }
 
 html {
@@ -45,11 +45,11 @@ body {
 }
 
 @theme {
-  --color-cyber-blue: #0284c7;
-  --color-cyber-purple: #db2777;
-  --color-cyber-dark: #e4ecf8;
-  --color-cyber-slate: #f2f6fd;
-  --color-cyber-pink: #ec4899;
+  --color-cyber-blue: #38b4ff;
+  --color-cyber-purple: #ff50b4;
+  --color-cyber-dark: #07040f;
+  --color-cyber-slate: #0d0620;
+  --color-cyber-pink: #ff50b4;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-space: "Space Grotesk", sans-serif;
@@ -60,13 +60,14 @@ body {
 
 @layer utilities {
 
-  /* Soft non-flashbang anime sky mesh gradient */
+  /* Dynamic Blue + Pink Mesh Gradient */
   .anime-sky-gradient {
     background:
-      radial-gradient(at 10% 10%, rgba(56, 189, 248, 0.18) 0px, transparent 52%),
-      radial-gradient(at 90% 15%, rgba(244, 114, 182, 0.16) 0px, transparent 48%),
-      radial-gradient(at 50% 85%, rgba(129, 140, 248, 0.15) 0px, transparent 55%),
-      linear-gradient(160deg, var(--bg-canvas) 0%, var(--bg-canvas-alt) 100%);
+      radial-gradient(ellipse at 0% 0%,   rgba(30, 10, 80, 0.95) 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 0%,  rgba(80, 5, 50, 0.90)  0%, transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(50, 5, 90, 0.85) 0%, transparent 55%),
+      radial-gradient(ellipse at 0% 100%,  rgba(5, 20, 80, 0.90)  0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%,  rgba(7, 4, 15, 1)      0%, transparent 100%);
   }
 
   /* Crisp cel-shaded futuristic glass panel */
