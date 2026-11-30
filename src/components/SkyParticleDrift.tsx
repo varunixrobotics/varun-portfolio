@@ -51,12 +51,12 @@ export default function SkyParticleDrift() {
     let isVisible = true;
     const stars: SkyStar[] = [];
     const shooters: ShootingStar[] = [];
-    let nextShooterDelay = 160;
+    let nextShooterDelay = 30;
     const cursor = { x: -9999, y: -9999, active: false };
 
     const buildStars = () => {
       stars.length = 0;
-      const count = width < 768 ? 90 : 180;
+      const count = width < 768 ? 45 : 80;
       for (let i = 0; i < count; i++) {
         stars.push({
           baseX: Math.random() * width,
@@ -170,20 +170,20 @@ export default function SkyParticleDrift() {
         ctx.restore();
       }
 
-      // Occasional subtle shooting stars in the upper night sky
+      // More frequent, glowing shooting stars in the upper night sky
       nextShooterDelay -= 1;
       if (nextShooterDelay <= 0 && width > 0 && height > 0) {
-        nextShooterDelay = Math.floor(Math.random() * 240) + 180;
-        const speed = Math.random() * 2.5 + 4.5;
+        nextShooterDelay = Math.floor(Math.random() * 110) + 75;
+        const speed = Math.random() * 3 + 6;
         shooters.push({
-          x: Math.random() * width * 0.75 + width * 0.1,
-          y: Math.random() * height * 0.45 + height * 0.05,
+          x: Math.random() * width * 0.75 + width * 0.15,
+          y: Math.random() * height * 0.45 + height * 0.04,
           vx: -speed,
           vy: speed * 0.42,
-          length: Math.random() * 45 + 40,
-          alpha: 0.85,
+          length: Math.random() * 85 + 95,
+          alpha: 0.98,
           life: 0,
-          maxLife: Math.floor(Math.random() * 22) + 28,
+          maxLife: Math.floor(Math.random() * 20) + 32,
         });
       }
 
@@ -194,7 +194,7 @@ export default function SkyParticleDrift() {
         st.life += 1;
 
         const progress = st.life / st.maxLife;
-        const fade = progress < 0.25 ? progress / 0.25 : 1 - (progress - 0.25) / 0.75;
+        const fade = progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8;
 
         if (st.life >= st.maxLife) {
           shooters.splice(i, 1);
@@ -204,19 +204,31 @@ export default function SkyParticleDrift() {
         const norm = Math.hypot(st.vx, st.vy) || 1;
         const tailX = st.x - (st.vx / norm) * st.length;
         const tailY = st.y - (st.vy / norm) * st.length;
+        const headAlpha = Math.max(0, st.alpha * fade);
 
         const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(224, 242, 254, ${Math.max(0, st.alpha * fade)})`);
-        grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+        grad.addColorStop(0, `rgba(255, 255, 255, ${headAlpha})`);
+        grad.addColorStop(0.35, `rgba(125, 211, 252, ${headAlpha * 0.75})`);
+        grad.addColorStop(1, "rgba(56, 189, 248, 0)");
 
         ctx.save();
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 2.4;
         ctx.lineCap = "round";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "#7dd3fc";
         ctx.beginPath();
         ctx.moveTo(st.x, st.y);
         ctx.lineTo(tailX, tailY);
         ctx.stroke();
+
+        // Bright glowing comet head
+        ctx.fillStyle = `rgba(255, 255, 255, ${headAlpha})`;
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 2.1, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
