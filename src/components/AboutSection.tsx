@@ -120,7 +120,7 @@ const education: {
     institution: "Shiridi Sai Junior College & SASI Institution",
     url: null,
     location: "Rajahmundry, Andhra Pradesh",
-    period: "2024 – 2025",
+    period: "2024 – 2026",
     scoreLabel: "Percentage",
     scoreValue: "940 / 1000 (94.0%)",
     detail: "Class 11 at SASI Institution and Class 12 at Shiridi Sai Junior College.",
