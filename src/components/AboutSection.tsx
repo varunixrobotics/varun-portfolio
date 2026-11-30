@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useInView } from "motion/react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Cpu, Globe, BookOpen,
   Code2, Eye, Box, Zap, Users, Award, Calendar,
@@ -272,13 +272,10 @@ function Typewriter({ texts }: { texts: string[] }) {
    MAIN COMPONENT
 ───────────────────────────────────────── */
 export default function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef, { once: true, margin: "-80px" });
   const [activeTab, setActiveTab] = useState<"hackathon" | "activities">("hackathon");
 
   return (
     <section
-      ref={sectionRef}
       id="about-section"
       className="relative w-full py-24 px-4 sm:px-6 lg:px-8 bg-transparent"
     >
@@ -291,8 +288,9 @@ export default function AboutSection() {
         {/* ── Section Heading ── */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
           className="text-center"
         >
           <div className="flex items-center justify-center gap-2 mb-3 text-cyber-purple font-mono text-xs font-bold uppercase tracking-widest">
@@ -310,8 +308,9 @@ export default function AboutSection() {
           {/* Identity Card (5 cols) */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.05 }}
             className="lg:col-span-5 anime-panel rounded-sm p-7 relative overflow-hidden"
           >
             <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
@@ -354,8 +353,9 @@ export default function AboutSection() {
           {/* Skills List (7 cols — clean structured rows like reference) */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.15 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
             className="lg:col-span-7 anime-panel rounded-sm p-7 relative overflow-hidden"
           >
             <span className="hud-corner hud-tl" /><span className="hud-corner hud-tr" />
@@ -383,8 +383,9 @@ export default function AboutSection() {
                       <motion.div
                         className={`h-full rounded-full ${theme.bg}`}
                         initial={{ width: 0 }}
-                        animate={inView ? { width: `${skill.level}%` } : { width: 0 }}
-                        transition={{ duration: 1, delay: 0.15 + i * 0.08, ease: "easeOut" }}
+                        whileInView={{ width: `${skill.level}%` }}
+                        viewport={{ once: false, amount: 0.2 }}
+                        transition={{ duration: 0.9, delay: 0.1 + i * 0.06, ease: "easeOut" }}
                       />
                     </div>
                   </div>
@@ -408,9 +409,10 @@ export default function AboutSection() {
 
         {/* ── 2. Education (with Logos, Links & Scores) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.15 }}
+          transition={{ duration: 0.5 }}
         >
           <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest">
             <BookOpen className="w-4 h-4" />
@@ -478,9 +480,10 @@ export default function AboutSection() {
 
         {/* ── 3. Technical Communities & Organisation (Timeline Style) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.25 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.15 }}
+          transition={{ duration: 0.5 }}
         >
           <div className="flex items-center gap-2 mb-6 font-mono text-xs text-cyber-purple font-bold uppercase tracking-widest">
             <Users className="w-4 h-4" />
@@ -542,9 +545,10 @@ export default function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Certificates (5 cols) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.5 }}
             className="lg:col-span-5"
           >
             <div className="flex items-center gap-2 mb-5 font-mono text-xs text-cyber-blue font-bold uppercase tracking-widest">
@@ -572,9 +576,10 @@ export default function AboutSection() {
 
           {/* Activities & Hackathon Tabs (7 cols — interactive like reference) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.35 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
             className="lg:col-span-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 mb-5">

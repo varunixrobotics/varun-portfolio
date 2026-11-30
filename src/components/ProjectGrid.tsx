@@ -81,7 +81,8 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
                 id={`project-card-${project.id}`}
                 layout
                 initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.12 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
                 className="group relative cyber-panel rounded-sm cursor-pointer overflow-hidden p-6 sm:p-8 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1 z-1 pointer-events-auto min-h-[410px] focus:outline-none focus:ring-2 focus:ring-cyber-blue"
