@@ -11,6 +11,7 @@ import ProjectGrid from "./components/ProjectGrid";
 import ProjectDetailOverlay from "./components/ProjectDetailOverlay";
 import Footer from "./components/Footer";
 import CyberCursor from "./components/CyberCursor";
+import SkyParticleDrift from "./components/SkyParticleDrift";
 import { Project } from "./types";
 
 export default function App() {
@@ -50,6 +51,8 @@ export default function App() {
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#07040f]/55 via-[#07040f]/20 to-[#07040f]/60" />
             <div className="absolute inset-0 bg-gradient-to-tr from-[#070420]/25 via-transparent to-[#280628]/20" />
+            {/* Sky-only particle drift layered between wallpaper and cards */}
+            <SkyParticleDrift />
           </div>
 
           <div className="relative z-10 -mt-[100vh]">

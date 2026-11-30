@@ -1,0 +1,202 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useRef } from "react";
+
+interface SkyStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  baseAlpha: number;
+  twinkleSpeed: number;
+  phase: number;
+  color: string;
+}
+
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  alpha: number;
+  life: number;
+  maxLife: number;
+}
+
+const SKY_COLORS = ["#f8fafc", "#e0f2fe", "#bae6fd", "#7dd3fc", "#c4b5fd"];
+
+export default function SkyParticleDrift() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
+    let isVisible = true;
+    const stars: SkyStar[] = [];
+    const shooters: ShootingStar[] = [];
+    let nextShooterDelay = 160;
+
+    const buildStars = () => {
+      stars.length = 0;
+      const count = width < 768 ? 45 : 85;
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() * 0.18 + 0.05) * (Math.random() < 0.2 ? -1 : 1),
+          vy: -(Math.random() * 0.08 + 0.02),
+          radius: Math.random() * 1.6 + 0.5,
+          baseAlpha: Math.random() * 0.55 + 0.25,
+          twinkleSpeed: Math.random() * 0.025 + 0.01,
+          phase: Math.random() * Math.PI * 2,
+          color: SKY_COLORS[Math.floor(Math.random() * SKY_COLORS.length)],
+        });
+      }
+    };
+
+    const syncSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
+    };
+
+    syncSize();
+    const resizeObserver = new ResizeObserver(syncSize);
+    resizeObserver.observe(canvas);
+
+    let tick = 0;
+    const animate = () => {
+      tick += 1;
+      ctx.clearRect(0, 0, width, height);
+
+      // Gentle drifting & twinkling starlight motes across the sky
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+
+        if (s.x > width + 6) s.x = -6;
+        if (s.x < -6) s.x = width + 6;
+        if (s.y < -6) s.y = height + 6;
+        if (s.y > height + 6) s.y = -6;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(tick * s.twinkleSpeed + s.phase);
+        const alpha = s.baseAlpha * twinkle;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.shadowBlur = s.radius > 1.3 ? 8 : 4;
+        ctx.shadowColor = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Occasional subtle shooting stars in the upper night sky
+      nextShooterDelay -= 1;
+      if (nextShooterDelay <= 0 && width > 0 && height > 0) {
+        nextShooterDelay = Math.floor(Math.random() * 240) + 180;
+        const speed = Math.random() * 2.5 + 4.5;
+        shooters.push({
+          x: Math.random() * width * 0.75 + width * 0.1,
+          y: Math.random() * height * 0.45 + height * 0.05,
+          vx: -speed,
+          vy: speed * 0.42,
+          length: Math.random() * 45 + 40,
+          alpha: 0.85,
+          life: 0,
+          maxLife: Math.floor(Math.random() * 22) + 28,
+        });
+      }
+
+      for (let i = shooters.length - 1; i >= 0; i--) {
+        const st = shooters[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life += 1;
+
+        const progress = st.life / st.maxLife;
+        const fade = progress < 0.25 ? progress / 0.25 : 1 - (progress - 0.25) / 0.75;
+
+        if (st.life >= st.maxLife) {
+          shooters.splice(i, 1);
+          continue;
+        }
+
+        const norm = Math.hypot(st.vx, st.vy) || 1;
+        const tailX = st.x - (st.vx / norm) * st.length;
+        const tailY = st.y - (st.vy / norm) * st.length;
+
+        const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(224, 242, 254, ${Math.max(0, st.alpha * fade)})`);
+        grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isVisible) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const wasVisible = isVisible;
+        isVisible = entry.isIntersecting;
+        if (isVisible && !wasVisible) {
+          rafId = requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      observer.disconnect();
+      resizeObserver.disconnect();
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute top-0 left-0 right-0 h-[64%] md:h-[54%] pointer-events-none z-[2]"
+      style={{
+        maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 68%, rgba(0,0,0,0) 100%)",
+        WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 68%, rgba(0,0,0,0) 100%)",
+      }}
+    >
+      <canvas ref={canvasRef} className="w-full h-full block" />
+    </div>
+  );
+}
