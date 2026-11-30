@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { Cpu, Eye, Radio, Orbit, Database, ExternalLink, Images, Film } from "lucide-react";
 import { Project } from "../types";
 import { ProjectsData } from "../data/projects";
-import CursorParticlesCanvas from "./CursorParticlesCanvas";
 
 interface ProjectGridProps {
   onSelectProject: (project: Project) => void;
@@ -35,9 +34,6 @@ export default function ProjectGrid({ onSelectProject }: ProjectGridProps) {
       id="projects-grid-section" 
       className="relative w-full py-24 px-4 sm:px-6 lg:px-8 bg-transparent min-h-[800px] flex flex-col items-center"
     >
-      {/* Cyber cursor particle flow background */}
-      <CursorParticlesCanvas />
-
       {/* Decorative vertical background divider */}
       <div className="absolute top-0 left-12 w-[1px] h-full bg-gradient-to-b from-cyber-blue/10 via-transparent to-cyber-purple/10 pointer-events-none max-md:hidden"></div>
       <div className="absolute top-0 right-12 w-[1px] h-full bg-gradient-to-b from-cyber-purple/10 via-transparent to-cyber-blue/10 pointer-events-none max-md:hidden"></div>
