@@ -6,8 +6,12 @@
 import { useEffect, useRef } from "react";
 
 interface SkyStar {
-  x: number;
-  y: number;
+  baseX: number;
+  baseY: number;
+  ox: number;
+  oy: number;
+  ovx: number;
+  ovy: number;
   vx: number;
   vy: number;
   radius: number;
@@ -48,18 +52,23 @@ export default function SkyParticleDrift() {
     const stars: SkyStar[] = [];
     const shooters: ShootingStar[] = [];
     let nextShooterDelay = 160;
+    const cursor = { x: -9999, y: -9999, active: false };
 
     const buildStars = () => {
       stars.length = 0;
-      const count = width < 768 ? 45 : 85;
+      const count = width < 768 ? 90 : 180;
       for (let i = 0; i < count; i++) {
         stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
+          baseX: Math.random() * width,
+          baseY: Math.random() * height,
+          ox: 0,
+          oy: 0,
+          ovx: 0,
+          ovy: 0,
           vx: (Math.random() * 0.18 + 0.05) * (Math.random() < 0.2 ? -1 : 1),
           vy: -(Math.random() * 0.08 + 0.02),
-          radius: Math.random() * 1.6 + 0.5,
-          baseAlpha: Math.random() * 0.55 + 0.25,
+          radius: Math.random() * 1.7 + 0.5,
+          baseAlpha: Math.random() * 0.58 + 0.25,
           twinkleSpeed: Math.random() * 0.025 + 0.01,
           phase: Math.random() * Math.PI * 2,
           color: SKY_COLORS[Math.floor(Math.random() * SKY_COLORS.length)],
@@ -81,21 +90,71 @@ export default function SkyParticleDrift() {
     const resizeObserver = new ResizeObserver(syncSize);
     resizeObserver.observe(canvas);
 
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const margin = 120;
+      if (mx >= -margin && mx <= width + margin && my >= -margin && my <= height + margin) {
+        cursor.x = mx;
+        cursor.y = my;
+        cursor.active = true;
+      } else {
+        cursor.active = false;
+      }
+    };
+
+    const onMouseLeave = () => {
+      cursor.active = false;
+    };
+
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
+
     let tick = 0;
     const animate = () => {
       tick += 1;
       ctx.clearRect(0, 0, width, height);
 
-      // Gentle drifting & twinkling starlight motes across the sky
+      const magnetRadius = width < 768 ? 130 : 175;
+
+      // Gentle drifting & twinkling starlight motes + magnetic cursor attraction
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        s.x += s.vx;
-        s.y += s.vy;
+        s.baseX += s.vx;
+        s.baseY += s.vy;
 
-        if (s.x > width + 6) s.x = -6;
-        if (s.x < -6) s.x = width + 6;
-        if (s.y < -6) s.y = height + 6;
-        if (s.y > height + 6) s.y = -6;
+        if (s.baseX > width + 6) s.baseX = -6;
+        if (s.baseX < -6) s.baseX = width + 6;
+        if (s.baseY < -6) s.baseY = height + 6;
+        if (s.baseY > height + 6) s.baseY = -6;
+
+        let px = s.baseX + s.ox;
+        let py = s.baseY + s.oy;
+
+        // Magnetic pull only when cursor is near
+        if (cursor.active) {
+          const dx = cursor.x - px;
+          const dy = cursor.y - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < magnetRadius && dist > 6) {
+            const pull = Math.pow(1 - dist / magnetRadius, 1.5) * 1.45;
+            s.ovx += (dx / dist) * pull;
+            s.ovy += (dy / dist) * pull;
+          }
+        }
+
+        // Elastic spring back toward natural drifting sky position
+        s.ovx += -s.ox * 0.032;
+        s.ovy += -s.oy * 0.032;
+        s.ovx *= 0.86;
+        s.ovy *= 0.86;
+
+        s.ox += s.ovx;
+        s.oy += s.ovy;
+
+        px = s.baseX + s.ox;
+        py = s.baseY + s.oy;
 
         const twinkle = 0.55 + 0.45 * Math.sin(tick * s.twinkleSpeed + s.phase);
         const alpha = s.baseAlpha * twinkle;
@@ -106,7 +165,7 @@ export default function SkyParticleDrift() {
         ctx.shadowBlur = s.radius > 1.3 ? 8 : 4;
         ctx.shadowColor = s.color;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.arc(px, py, s.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -183,6 +242,8 @@ export default function SkyParticleDrift() {
     return () => {
       observer.disconnect();
       resizeObserver.disconnect();
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", onMouseLeave);
       cancelAnimationFrame(rafId);
     };
   }, []);
