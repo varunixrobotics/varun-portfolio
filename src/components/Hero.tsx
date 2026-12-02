@@ -113,15 +113,15 @@ export default function Hero({ onEnter }: HeroProps) {
       <video
         ref={videoRef}
         src="upscaled-video.mp4"
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-85 md:opacity-100 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-90 pointer-events-none"
         autoPlay
         muted
         loop
         playsInline
       />
 
-      {/* Cybernetic Grid/HUD Overlays for atmospheric coloring (hidden on laptop/desktop) */}
-      <div className="md:hidden absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/15 via-[#0d0c1c]/25 to-[#080710]/80 pointer-events-none"></div>
+      {/* Subtle dark tint over video for text contrast */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/15 via-[#0d0c1c]/25 to-[#080710]/70 pointer-events-none"></div>
       <div className="md:hidden absolute inset-0 z-0 cyber-grid opacity-15 mix-blend-color-dodge pointer-events-none"></div>
 
       {/* Animated Static Scanline Line */}
