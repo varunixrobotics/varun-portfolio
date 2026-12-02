@@ -238,14 +238,13 @@ export default function Hero({ onEnter }: HeroProps) {
           ) : (
             <div className="flex flex-col items-center justify-center gap-2">
               <span className="font-mono text-xs text-cyber-blue animate-pulse">
-                SCROLLING TO PORTFOLIO GRID...
+                AUTO-SCROLLING EXPERIENCE...
               </span>
               <button
-                onClick={() => {
-                  const el = document.getElementById("projects-grid-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
+                id="hero-scroll-again-btn"
+                onClick={onEnter}
                 className="p-3 border border-white/5 bg-white/5 rounded-full hover:bg-white/10 text-white transition-all min-h-[44px]"
+                aria-label="Resume auto-scroll down"
               >
                 <ArrowDown className="w-4 h-4 animate-bounce" />
               </button>

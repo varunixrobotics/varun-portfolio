@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Hero from "./components/Hero";
 import AboutSection from "./components/AboutSection";
@@ -16,16 +16,103 @@ import { Project } from "./types";
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const stopAutoScrollRef = useRef<(() => void) | null>(null);
 
-  const handleEnterExperienceScroll = () => {
-    // Smooth scroll down to projects section
-    const element = document.getElementById("projects-grid-section");
-    if (element) {
-      setTimeout(() => {
-        element.scrollIntoView({ behavior: "smooth" });
-      }, 50);
+  const stopAutoScroll = useCallback(() => {
+    if (stopAutoScrollRef.current) {
+      stopAutoScrollRef.current();
+      stopAutoScrollRef.current = null;
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (selectedProject) {
+      stopAutoScroll();
+    }
+  }, [selectedProject, stopAutoScroll]);
+
+  useEffect(() => {
+    return () => stopAutoScroll();
+  }, [stopAutoScroll]);
+
+  const handleEnterExperienceScroll = useCallback(() => {
+    stopAutoScroll();
+
+    let rafId = 0;
+    let active = true;
+    let lastTime = performance.now();
+    let expectedY = window.scrollY;
+    const startTime = lastTime;
+
+    const cleanup = () => {
+      if (!active) return;
+      active = false;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("wheel", onResistance);
+      window.removeEventListener("touchstart", onResistance);
+      window.removeEventListener("touchmove", onResistance);
+      window.removeEventListener("pointerdown", onPointerResistance);
+      window.removeEventListener("keydown", onKeyResistance);
+    };
+
+    const onResistance = () => {
+      cleanup();
+      if (stopAutoScrollRef.current === cleanup) {
+        stopAutoScrollRef.current = null;
+      }
+    };
+
+    const onPointerResistance = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("#enter-experience-btn, #hero-scroll-again-btn")) return;
+      onResistance();
+    };
+
+    const onKeyResistance = (e: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Escape"].includes(e.key)) {
+        onResistance();
+      }
+    };
+
+    stopAutoScrollRef.current = cleanup;
+
+    window.addEventListener("wheel", onResistance, { passive: true });
+    window.addEventListener("touchstart", onResistance, { passive: true });
+    window.addEventListener("touchmove", onResistance, { passive: true });
+    window.addEventListener("pointerdown", onPointerResistance, { passive: true });
+    window.addEventListener("keydown", onKeyResistance);
+
+    const step = (now: number) => {
+      if (!active) return;
+
+      // Detect scrollbar drag or any external scroll resistance
+      if (Math.abs(window.scrollY - expectedY) > 6) {
+        onResistance();
+        return;
+      }
+
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (expectedY >= maxScroll - 1) {
+        onResistance();
+        return;
+      }
+
+      // Smooth 0.4s ease-in ramp up to 340px/sec cinematic scroll speed
+      const ramp = Math.min((now - startTime) / 400, 1);
+      const speed = 340 * (0.25 + 0.75 * ramp);
+
+      expectedY = Math.min(maxScroll, expectedY + speed * dt);
+      window.scrollTo({ top: expectedY, behavior: "instant" as ScrollBehavior });
+      expectedY = window.scrollY;
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+  }, [stopAutoScroll]);
 
   return (
     <div id="application-container-root" className="min-h-screen bg-cyber-dark text-white font-sans overflow-x-clip selection:bg-cyber-blue selection:text-cyber-dark relative anime-sky-gradient">
