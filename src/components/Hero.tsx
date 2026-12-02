@@ -122,6 +122,8 @@ export default function Hero({ onEnter }: HeroProps) {
 
       {/* 20% black filter over video */}
       <div className="absolute inset-0 z-0 bg-black/20 pointer-events-none"></div>
+      {/* Seamless bottom edge fade into the starry night section below */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 z-[2] bg-gradient-to-b from-transparent via-[#07040f]/60 to-[#07040f] pointer-events-none"></div>
       <div className="md:hidden absolute inset-0 z-0 cyber-grid opacity-15 mix-blend-color-dodge pointer-events-none"></div>
 
       {/* Animated Static Scanline Line */}
