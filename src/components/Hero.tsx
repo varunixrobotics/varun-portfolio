@@ -112,7 +112,7 @@ export default function Hero({ onEnter }: HeroProps) {
       <video
         ref={videoRef}
         src="upscaled-video.mp4"
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-45 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-75 pointer-events-none"
         autoPlay
         muted
         loop
@@ -120,7 +120,7 @@ export default function Hero({ onEnter }: HeroProps) {
       />
 
       {/* Cybernetic Grid/HUD Overlays for atmospheric coloring */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/20 via-[#0d0c1c]/40 to-[#080710] pointer-events-none"></div>
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/15 via-[#0d0c1c]/25 to-[#080710]/80 pointer-events-none"></div>
       <div className="absolute inset-0 z-0 cyber-grid opacity-15 mix-blend-color-dodge pointer-events-none"></div>
 
       {/* Animated Static Scanline Line */}
