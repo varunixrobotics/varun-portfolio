@@ -6,6 +6,7 @@
 import { useState, useRef, useEffect, MouseEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Volume2, VolumeX, ArrowDown, ShieldAlert } from "lucide-react";
+import ParticlesCanvas from "./ParticlesCanvas";
 
 interface HeroProps {
   onEnter: () => void;
@@ -112,19 +113,22 @@ export default function Hero({ onEnter }: HeroProps) {
       <video
         ref={videoRef}
         src="upscaled-video.mp4"
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-75 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-85 md:opacity-100 pointer-events-none"
         autoPlay
         muted
         loop
         playsInline
       />
 
-      {/* Cybernetic Grid/HUD Overlays for atmospheric coloring */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/15 via-[#0d0c1c]/25 to-[#080710]/80 pointer-events-none"></div>
-      <div className="absolute inset-0 z-0 cyber-grid opacity-15 mix-blend-color-dodge pointer-events-none"></div>
+      {/* Cybernetic Grid/HUD Overlays for atmospheric coloring (hidden on laptop/desktop) */}
+      <div className="md:hidden absolute inset-0 z-0 bg-gradient-to-b from-[#080710]/15 via-[#0d0c1c]/25 to-[#080710]/80 pointer-events-none"></div>
+      <div className="md:hidden absolute inset-0 z-0 cyber-grid opacity-15 mix-blend-color-dodge pointer-events-none"></div>
 
       {/* Animated Static Scanline Line */}
       <div className="absolute top-0 left-0 w-full h-1 bg-cyber-blue/25 opacity-40 shadow-cyan-500 shadow-md animate-scanline pointer-events-none z-1"></div>
+
+      {/* Floating Neon Triangles Behind Logo */}
+      <ParticlesCanvas />
 
       {/* Audio Engine Backing Track (Seamless loop) */}
       <audio
